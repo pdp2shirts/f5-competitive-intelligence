@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F5 Daily Briefing - November 30, 2026</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+:root{--bg:#0f1117;--surface:#1a1d27;--card:#22263a;--border:#2e3347;--text:#e2e4ea;--muted:#8b8fa3;--accent:#76b900;--accent2:#00b4d8;--danger:#ff4d6a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1d27,#22263a);border-bottom:1px solid var(--border);padding:24px 40px;display:flex;justify-content:space-between;align-items:center}
+.header-left h1{font-size:26px;font-weight:700;margin-bottom:6px}
+.header-left h1 span{color:var(--accent)}
+.header-left p{color:var(--muted);font-size:14px}
+.header-right{display:flex;gap:10px}
+.export-btn{background:var(--accent);color:#000;border:none;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit}
+.export-btn:hover{opacity:.9}
+.stats-bar{display:flex;gap:20px;padding:20px 40px;border-bottom:1px solid var(--border);background:var(--surface)}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 24px;min-width:150px;cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 16px rgba(118,185,0,.15)}
+.stat-card.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(118,185,0,.3)}
+.stat-card .num{font-size:32px;font-weight:700;color:var(--accent)}
+.stat-card .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.stat-card .hint{font-size:10px;color:var(--accent);margin-top:6px;opacity:0;transition:opacity .2s}
+.stat-card:hover .hint{opacity:1}
+.main{display:flex;gap:0;min-height:calc(100vh - 180px)}
+.charts-panel{flex:0 0 50%;padding:24px 20px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.chart-container{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;flex:1;min-height:320px}
+.detail-panel{flex:1;padding:24px 40px 24px 20px;overflow-y:auto;max-height:calc(100vh - 180px)}
+.detail-panel h2{font-size:18px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.detail-panel h2 .badge{background:var(--accent);color:#000;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.breadcrumb a{color:var(--accent);cursor:pointer;text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb .sep{color:var(--border)}
+.ann-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:12px;transition:border-color .2s}
+.ann-card:hover{border-color:var(--accent)}
+.ann-card .ann-title{font-size:15px;font-weight:600;margin-bottom:8px}
+.ann-card .ann-type{display:inline-block;background:rgba(118,185,0,.15);color:var(--accent);font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px}
+.ann-card .ann-comp-tag{display:inline-block;background:rgba(0,180,216,.15);color:var(--accent2);font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px;margin-left:6px}
+.ann-card .ann-date-tag{display:inline-block;background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px;margin-left:6px}
+.ann-card .ann-summary{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.ann-card .source-link{display:inline-flex;align-items:center;gap:4px;color:var(--accent2);font-size:12px;text-decoration:none;font-weight:500}
+.ann-card .source-link:hover{text-decoration:underline}
+.comp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s,background .2s}
+.comp-card:hover{border-color:var(--accent);background:var(--card)}
+.comp-card .name{font-size:14px;font-weight:600}
+.comp-card .cat{font-size:11px;color:var(--muted);margin-top:2px}
+.comp-card .count{background:var(--accent);color:#000;font-size:12px;font-weight:700;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.comp-card .no-ann{color:var(--muted);font-size:11px;font-style:italic}
+.comp-card.inactive{opacity:.5;cursor:default}
+.comp-card.inactive:hover{border-color:var(--border);background:var(--surface)}
+.cat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s,background .2s}
+.cat-card:hover{border-color:var(--accent);background:var(--card)}
+.cat-card .cat-name{font-size:14px;font-weight:600}
+.cat-card .cat-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.cat-card .cat-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+.pill{font-size:11px;padding:2px 10px;border-radius:12px;font-weight:600}
+.pill-ann{background:rgba(118,185,0,.15);color:var(--accent)}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:20px 0 8px;font-weight:600}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px}
+.status-active{background:var(--accent)}.status-inactive{background:#444}
+.inactive-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.inactive-chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;color:var(--muted)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .icon{font-size:48px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <h1>F5 Daily Briefing &ndash; <span>Monday, November 30, 2026</span></h1>
+    <p><a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600">&larr; Back to Hub</a> &middot; Daily competitive intelligence covering 22 F5 competitors</p>
+  </div>
+  <div class="header-right">
+    <a class="pdf-btn" href="../daily_pdf/20261130-F5_Dailiy_Competitive_Briefing.pdf" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:rgba(118,185,0,.13);border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;margin-right:8px;transition:background .2s">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      View as PDF
+    </a>
+    <button class="export-btn" id="exportBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export CSV
+    </button>
+  </div>
+</div>
+<div class="stats-bar">
+  <div class="stat-card" data-action="stat-tracked"><div class="num">22</div><div class="label">Competitors Tracked</div><div class="hint">&#9654; Click to view</div></div>
+  <div class="stat-card" data-action="stat-ann"><div class="num">18</div><div class="label">Announcements Today</div><div class="hint">&#9654; Click to view all</div></div>
+  <div class="stat-card" data-action="stat-active"><div class="num">11</div><div class="label">Active Today</div><div class="hint">&#9654; Click to view</div></div>
+  <div class="stat-card" data-action="stat-cats"><div class="num">5</div><div class="label">Active Categories</div><div class="hint">&#9654; Click to view</div></div>
+</div>
+<div class="main">
+  <div class="charts-panel">
+    <div class="chart-container" id="chart-competitor"></div>
+    <div class="chart-container" id="chart-category"></div>
+  </div>
+  <div class="detail-panel" id="detail-panel"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var DATA={"Palo Alto Networks": {"category": "Platforms", "announcements": [{"title": "Strata Copilot Adds Built-In Case Triage Agent in Strata Cloud Manager", "summary": "Palo Alto Networks rolled out a case triage agent in Strata Copilot to all Strata Cloud Manager customers. The agent uses telemetry and tenant context to troubleshoot issues, identify affected locations, software versions and assets, and guide users through fixes so many problems are solved without a support case. When a case is needed, it pre-fills severity, category, product area, description and affected assets for one-click submission. It positions AI-led operations as a platform differentiator.", "type": "Product Update", "date": "2026-11-30", "source_url": "https://www.paloaltonetworks.com/blog/sase/ai-led-operations-meets-support-the-case-triage-agent-in-strata-copilot/"}]}, "Fortinet": {"category": "Platforms", "announcements": [{"title": "FortiSASE Is Launch Partner for Amazon VPC SSE Connect", "summary": "Fortinet is a launch partner for Amazon VPC SSE Connect, letting FortiSASE attach to existing AWS networks without connector appliances or IPsec backhaul. Customers select Fortinet as their SSE provider in AWS Network Manager and subscribe through AWS Marketplace, gaining secure access to private VPC apps and public/SaaS apps with consistent policy. The move deepens Fortinet's single-vendor SASE play inside AWS networking and procurement.", "type": "Partnership", "date": "2026-11-30", "source_url": "https://fortinet.gcs-web.com/news-releases/news-release-details/fortinet-advances-ai-and-cloud-security-aws-reinvent-2026/"}]}, "Fortinet ~AI": {"category": "AI Security", "announcements": [{"title": "Fortinet Launches FortiAIGate-as-a-Service AI Guardrails", "summary": "At AWS re:Invent, Fortinet unveiled FortiAIGate-as-a-Service, a cloud-delivered AI gateway providing guardrails, data-use governance and spend controls for AI apps and agents. Capabilities include prompt-injection, jailbreak and data-leakage protection, granular access controls across orgs, workspaces, projects and users, 50+ one-click compliance policies and spending limits. Self-hosted FortiAIGate arrives on AWS Marketplace in Q4 2026, with the SaaS version in early Q1 2027. It competes directly with F5 AI Guardrails and AI Gateway.", "type": "Product Launch", "date": "2026-11-30", "source_url": "https://fortinet.gcs-web.com/news-releases/news-release-details/fortinet-advances-ai-and-cloud-security-aws-reinvent-2026/"}]}, "Fortinet ~AS": {"category": "Application Security", "announcements": [{"title": "FortiAppSec Cloud Previews AI Traffic Intelligence for Web App and API Attacks", "summary": "Fortinet previewed traffic intelligence for FortiAppSec Cloud, using graph neural networks and behavioral AI to detect and disrupt coordinated, automated attacks on web apps and APIs, including distributed low-and-slow patterns that per-request rules miss. It integrates with FortiAppSec Cloud WAF and provides explainable risk insights and enforceable policies. This challenges F5 Distributed Cloud WAAP and bot defense on automated-attack detection.", "type": "Product Update", "date": "2026-11-30", "source_url": "https://vmblog.com/news/fortinet-advances-ai-and-cloud-security-at-aws-reinvent-2026/"}]}, "Cisco": {"category": "Platforms", "announcements": [{"title": "Cisco Launches Splunk SecOps on AWS for the Agentic Era", "summary": "Cisco and AWS launched Splunk SecOps on AWS in beta at re:Invent, with GA planned for 2027. Autonomous AI agents on Amazon Bedrock continuously evaluate risk, triage signals, correlate data and gather evidence while analysts keep decision authority and every action is auditable. It integrates natively with GuardDuty, Security Hub and CloudWatch, normalizes telemetry with OCSF, and offers prebuilt detections and federated search without moving data. Cisco is bidding to own agentic SOC workflows inside AWS accounts.", "type": "Product Launch", "date": "2026-11-30", "source_url": "https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2026/m11/cisco-launches-security-operations-solution-with-aws-for-the-agentic-era.html"}]}, "Cisco ~AI": {"category": "AI Security", "announcements": [{"title": "Cisco and Anthropic Secure Claude Cowork with AI Defense", "summary": "Cisco extended AI Defense guardrails, policies and audit trails to Anthropic's Claude Cowork on macOS and Windows. A new AI Defense sensor runs inside Cowork's Linux sandbox VM, monitoring processes, file and credential access, configuration changes and network destinations, while requests are checked on the host before entering the VM. The result is an end-to-end audit trail for agent actions, pushing AI Defense from model and app guardrails into runtime security for desktop agents.", "type": "Partnership", "date": "2026-11-30", "source_url": "https://blogs.cisco.com/ai/cisco-and-anthropic-secure-claude-cowork-with-ai-defense"}]}, "CrowdStrike": {"category": "Platforms", "announcements": [{"title": "CrowdStrike Cloud Security Tops $1B ARR, Adds Runtime Cloud Innovations", "summary": "CrowdStrike said Falcon Cloud Security passed $1B in ending ARR in Q3 FY27. At re:Invent it added a Cloud Risk Agent with code-to-cloud traceability, Supply Chain Security for Cloud, AI Application Protection, Multicloud CDR, Zero Standing Privilege for human and AI identities, cross-domain investigations and Falcon Cloud Security for GovCloud. Combined with the pending $43.9B Zscaler acquisition, it signals an aggressive platform-consolidation push.", "type": "Product Launch", "date": "2026-11-30", "source_url": "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-cloud-security-surpasses-1-billion-ending-arr/"}]}, "CrowdStrike ~AI": {"category": "AI Security", "announcements": [{"title": "Falcon Guardian Extends AI Agent Runtime Security to AWS Workloads", "summary": "CrowdStrike extended Falcon Guardian to AI agents running in AWS, showing which agents run where and what they do at runtime, with Kubernetes and container context and no code changes. Live sensor evidence for custom SDK agents on EC2 and EKS starts with LangGraph and LangChain. New CloudTrail-based detections for Amazon Bedrock AgentCore, due by end of January 2027, flag attempts to disable protections, reconfigure agents or inject untrusted tools.", "type": "Product Update", "date": "2026-11-30", "source_url": "https://www.crowdstrike.com/en-us/blog/crowdstrike-connects-build-to-runtime-aws-reinvent/"}]}, "Zscaler": {"category": "Platforms", "announcements": [{"title": "Zscaler Shares Jump ~9% as Investigations Open into $43.9B CrowdStrike Deal", "summary": "Zscaler shares rose about 9% to roughly $260 following CrowdStrike's $43.9B all-stock acquisition announcement and strong fiscal Q1 2027 results (revenue $949.3M, up 20%; ARR $3.88B, up 21%). A law firm opened investigations into whether the 1.135 CRWD-per-ZS exchange ratio is fair to Zscaler shareholders. Zscaler withdrew guidance and canceled its earnings call, and the deal is not expected to close until the second half of CrowdStrike's FY2028, a long window of roadmap uncertainty for Zscaler SSE/SASE customers.", "type": "Financial/M&A", "date": "2026-11-30", "source_url": "https://www.tokenpost.com/news/business/65859"}]}, "Check Point Software": {"category": "Platforms", "announcements": [{"title": "Check Point Launches Cloud Firewall as a Service on AWS, Azure and Google Cloud Marketplaces", "summary": "Check Point made Cloud Firewall as a Service generally available in the AWS, Microsoft and Google Cloud marketplaces. Check Point handles deployment, patching, updates and capacity while customers keep policy control through the Smart-1 console, backed by a 99.99% SLA. Pricing is consumption-based on inspected traffic and billed through the marketplace. Paired with Workforce AI Security and AI Agent Security, Check Point positions it as an 'AI Network Firewall' for AI workloads, competing for cloud-security budget and marketplace commit drawdown.", "type": "Product Launch", "date": "2026-11-30", "source_url": "https://www.checkpoint.com/press-releases/check-point-launches-cloud-firewall-as-a-service-to-help-enterprises-scale-network-security-across-public-clouds/"}]}, "Check Point Software ~AI": {"category": "AI Security", "announcements": [{"title": "Check Point AI Agent Security Integrates with Microsoft Agent 365", "summary": "Check Point detailed its Microsoft Agent 365 integration, in which Check Point AI Agent Security runs as a monitoring sidecar that evaluates agent actions in real time, blocking unapproved commands and risky actions while allowing legitimate tasks. Agent 365 supplies a unified view of agents, governance and risk signals, and Check Point adds behavioral enforcement before an action takes effect. The runtime agent enforcement overlaps with F5 AI Guardrails' agentic positioning inside the Microsoft ecosystem.", "type": "Partnership", "date": "2026-11-30", "source_url": "https://blog.checkpoint.com/security/securing-every-agent-check-point-and-microsoft-agent-365/"}]}, "Cloudflare ~AID": {"category": "AI Data Delivery", "announcements": [{"title": "Cloudflare AI Gateway Doubles Custom Metadata to 10 Entries per Request", "summary": "Cloudflare AI Gateway now stores up to 10 custom metadata entries per request, up from 5, with up to 12,288 bytes per request. Gateway-added metadata such as cf.user_id no longer counts toward the limit or overwrites customer entries. Customers can use the extra fields for log filtering, spend limits and dynamic model routing by team, cost center, environment or tier. Per-request attribution for chargeback and routing is becoming table stakes for AI gateways.", "type": "Feature Update", "date": "2026-11-30", "source_url": "https://developers.cloudflare.com/changelog/post/2026-11-30-custom-metadata-limit/"}]}, "Cloudflare ~AD": {"category": "Application Delivery (ADCs)", "announcements": [{"title": "Cloudflare BYOIP Adds Self-Service Bring-Your-Own-ASN Onboarding", "summary": "Cloudflare Bring Your Own IP now supports self-service ASN onboarding, so customer prefixes can originate from the customer's own ASN instead of Cloudflare's AS13335, preserving routing identity while using Cloudflare services. Ownership is verified with a token in the ASN's aut-num record, covering all prefixes in the account. ARIN, RIPE, APNIC and AFRINIC are supported, with LACNIC via the account team. It removes friction for enterprises and service providers moving edge delivery and DDoS protection to Cloudflare.", "type": "Feature Update", "date": "2026-11-30", "source_url": "https://developers.cloudflare.com/changelog/post/2026-11-30-bring-your-own-asn/"}]}, "AWS ~AI": {"category": "AI Security", "announcements": [{"title": "re:Invent Day 1: AWS Agent Toolkit, Strands Box Isolation and Continuum for Safer AI Agents", "summary": "On re:Invent Day 1, AWS launched tooling for safely running AI agents. The Agent Toolkit for AWS gives third-party coding agents AWS skills with guardrails and short-lived credentials. Strands Box adds OS-level isolation and policy controls over agent actions, and AWS Continuum handles agent-assisted vulnerability discovery and remediation. AWS framed agent security as contain, reason, verify, using AgentCore Gateway, Cedar policy and runtime isolation, bundling agent guardrails natively into its platform.", "type": "Product Launch", "date": "2026-11-30", "source_url": "https://aws.amazon.com/blogs/aws/aws-builds-new-paths-from-idea-to-app-for-developers/"}]}, "HiddenLayer": {"category": "AI Security", "announcements": [{"title": "HiddenLayer Expands AI Security and Governance for Enterprise Agents", "summary": "Ahead of AWS re:Invent, HiddenLayer expanded its AI Security Platform for agentic AI. New Skills Governance discovers agent capabilities and assesses their risk, and Projects groups AI assets and security activity across design, pre-production and production. Runtime Security adds Rule Packs, Policy Packs, Runtime Policy Guidance and a Project Test Mode for trying policies before enforcement. New integrations extend runtime protection into Databricks and run HiddenLayer guardrails inside NVIDIA NeMo Guardrails applications.", "type": "Product Launch", "date": "2026-11-30", "source_url": "https://www.prnewswire.com/news-releases/hiddenlayer-expands-ai-security-and-governance-for-enterprise-agents-302952839.html"}]}, "Lasso Security": {"category": "AI Security", "announcements": []}, "Operant AI": {"category": "AI Security", "announcements": []}, "Pillar Security": {"category": "AI Security", "announcements": []}, "Mindgard": {"category": "AI Security", "announcements": []}, "Akamai ~AID": {"category": "AI Data Delivery", "announcements": [{"title": "Akamai Acquires Serverless GPU Inference Startup Cerebrium", "summary": "Akamai acquired Cerebrium, a Y Combinator-backed serverless GPU inference platform that says it has run 30,000+ applications and billions of inference requests across six continents, with sub-second cold starts for voice agents, video models and LLMs. The team joins Akamai Cloud, and co-founder Michael Louis becomes head of product for Akamai's AI stack. Cerebrium's standalone platform is closing to new signups. The deal builds on Akamai Inference and strengthens its low-latency edge inference pitch.", "type": "Acquisition", "date": "2026-11-30", "source_url": "https://cerebrium.ai/blog/cerebrium-is-joining-akamai"}]}, "Akamai ~AS": {"category": "Application Security", "announcements": [{"title": "Akamai Black Friday 2026 Data: AI Agent Traffic Up 54%, Agent-Driven Payments Up 145%", "summary": "Akamai's Black Friday 2026 telemetry recorded 563.1 billion requests in 24 hours and nearly 1.6 trillion from Thursday through Saturday. AI agent traffic grew 54% on Black Friday versus 31% for human traffic, with agent add-to-cart traffic up 92% and agent payments up 145.5%. Akamai blocked 9.5 billion malicious requests over three days, about 1 in every 165. Akamai uses the data to argue retailers need agent-aware bot management and API protection on checkout flows.", "type": "Research Report", "date": "2026-11-30", "source_url": "https://www.akamai.com/blog/trends/black-friday-2026-ai-agents-checkout"}]}, "Fastly": {"category": "Application Delivery (ADCs)", "announcements": []}, "Citrix (NetScaler)": {"category": "Application Delivery (ADCs)", "announcements": []}, "A10 Networks": {"category": "Application Delivery (ADCs)", "announcements": []}, "Arista Networks": {"category": "AI Data Delivery", "announcements": []}, "HPE / Juniper Networks": {"category": "AI Data Delivery", "announcements": []}, "Radware": {"category": "Application Security", "announcements": []}, "Barracuda Networks": {"category": "Application Security", "announcements": []}, "Imperva (Thales)": {"category": "Application Security", "announcements": [{"title": "Thales Expands AWS Strategic Collaboration, Spotlights Imperva for AWS WAAP", "summary": "Thales expanded its Strategic Collaboration Agreement with AWS to automate cloud compliance, secure AWS-hosted applications and help customers scale AI safely. The centerpiece is Imperva for AWS, a fully managed WAAP (WAF, API security, bot protection) that runs inline with Amazon CloudFront, deploys in minutes with no DNS, SSL or routing changes, and is sold through AWS Marketplace. Thales' AI security capability and CipherTrust data security will also be offered on AWS Marketplace.", "type": "Partnership", "date": "2026-11-30", "source_url": "https://www.imperva.com/blog/thales-expands-collaboration-aws-strengthen-cloud-security-ai-protection/"}]}};
+var catColors={"Platforms":"#636efa","AI Security":"#ef553b","AI Data Delivery":"#00cc96","Application Delivery (ADCs)":"#ab63fa","Application Security":"#ffa15a"};
+var cCL=["#76b900","#00b4d8","#ef553b","#ab63fa","#ffa15a","#19d3f3","#ff6692","#636efa","#00cc96","#b6e880","#ff97ff"];
+function baseName(s){return s.replace(/ ~(AI|AID|AD|AS|P)$/,"");}
+var ALL_ANN=[],names=Object.keys(DATA),compCounts={},catCounts={};
+var baseSet={},baseActive={},baseCatMap={};
+for(var i=0;i<names.length;i++){var nm=names[i],bn=baseName(nm),info=DATA[nm],n=info.announcements.length;
+  baseSet[bn]=1;
+  if(!baseCatMap[bn])baseCatMap[bn]=[];
+  if(baseCatMap[bn].indexOf(info.category)<0)baseCatMap[bn].push(info.category);
+  if(n>0){compCounts[bn]=(compCounts[bn]||0)+n;baseActive[bn]=1;}
+  if(!catCounts[info.category])catCounts[info.category]=0;
+  catCounts[info.category]+=n;
+  for(var j=0;j<n;j++){var a=info.announcements[j];ALL_ANN.push({title:a.title,summary:a.summary,source_url:a.source_url,type:a.type,date:a.date,competitor:bn,category:info.category});}}
+var baseNames=Object.keys(baseSet);
+ALL_ANN.sort(function(a,b){if(a.date<b.date)return 1;if(a.date>b.date)return -1;return 0;});
+
+document.getElementById("exportBtn").addEventListener("click",function(){
+  var rows=["Date,Competitor,Category,Type,Title,Summary,Source URL"];
+  for(var i=0;i<ALL_ANN.length;i++){var a=ALL_ANN[i];rows.push([a.date,q(a.competitor),q(a.category),q(a.type),q(a.title),q(a.summary),a.source_url].join(","));}
+  var blob=new Blob([rows.join("\n")],{type:"text/csv"});var lnk=document.createElement("a");lnk.href=URL.createObjectURL(blob);lnk.download="f5_daily_2026-11-30.csv";lnk.click();
+});
+function q(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+
+var pL={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"Segoe UI,system-ui,sans-serif",color:"#e2e4ea",size:12},margin:{t:40,b:10,l:10,r:10},showlegend:true,legend:{font:{size:11},orientation:"v",x:1.02,y:0.5}};
+var cl=Object.keys(compCounts),cv=[];for(var i=0;i<cl.length;i++)cv.push(compCounts[cl[i]]);
+if(cl.length>0){
+  Plotly.newPlot("chart-competitor",[{type:"pie",labels:cl,values:cv,textinfo:"label+value",textposition:"inside",hoverinfo:"label+value+percent",marker:{colors:cCL.slice(0,cl.length),line:{color:"#0f1117",width:2}},hole:.35,sort:false}],Object.assign({},pL,{title:{text:"Announcements by Competitor",font:{size:15,color:"#e2e4ea"},x:.01}}),{responsive:true,displayModeBar:false});
+  document.getElementById("chart-competitor").on("plotly_click",function(d){showCompetitor(d.points[0].label);});
+}else{document.getElementById("chart-competitor").innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8b8fa3">No competitor announcements today</div>';}
+
+var catL=[],catV=[],catC=[];var ck=Object.keys(catCounts);
+for(var i=0;i<ck.length;i++){if(catCounts[ck[i]]>0){catL.push(ck[i]);catV.push(catCounts[ck[i]]);catC.push(catColors[ck[i]]||"#888");}}
+if(catL.length>0){
+  Plotly.newPlot("chart-category",[{type:"pie",labels:catL,values:catV,textinfo:"label+value",textposition:"inside",hoverinfo:"label+value+percent",marker:{colors:catC,line:{color:"#0f1117",width:2}},hole:.35,sort:false}],Object.assign({},pL,{title:{text:"Announcements by Category",font:{size:15,color:"#e2e4ea"},x:.01}}),{responsive:true,displayModeBar:false});
+  document.getElementById("chart-category").on("plotly_click",function(d){showCategory(d.points[0].label);});
+}else{document.getElementById("chart-category").innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8b8fa3">No category data today</div>';}
+
+var panel=document.getElementById("detail-panel");
+function clearStatActive(){document.querySelectorAll(".stat-card").forEach(function(e){e.classList.remove("active");});}
+function fmtDate(d){var dt=new Date(d+"T12:00:00");return dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+function annCardHTML(a,showComp){
+  var t='<span class="ann-type">'+esc(a.type)+'</span>';
+  if(showComp)t+='<span class="ann-comp-tag">'+esc(a.competitor)+'</span>';
+  t+='<span class="ann-date-tag">'+fmtDate(a.date)+'</span>';
+  return '<div class="ann-card"><div>'+t+'</div><div class="ann-title">'+esc(a.title)+'</div><div class="ann-summary">'+esc(a.summary)+'</div><a class="source-link" href="'+a.source_url+'" target="_blank" rel="noopener">&#8599; View Full Source</a></div>';
+}
+
+document.querySelectorAll(".stat-card").forEach(function(el){el.addEventListener("click",function(){var a=this.dataset.action;if(a==="stat-tracked")showStatTracked();else if(a==="stat-ann")showStatAnn();else if(a==="stat-active")showStatActive();else if(a==="stat-cats")showStatCats();});});
+panel.addEventListener("click",function(e){
+  var c=e.target.closest(".comp-card:not(.inactive)");if(c&&c.dataset.comp){showCompetitor(c.dataset.comp);return;}
+  var cc=e.target.closest(".cat-card");if(cc&&cc.dataset.cat){showCategory(cc.dataset.cat);return;}
+  var cl2=e.target.closest("[data-showcomp]");if(cl2){showCompetitor(cl2.dataset.showcomp);return;}
+  var bc=e.target.closest("[data-nav]");if(bc){if(bc.dataset.nav==="overview")showOverview();else if(bc.dataset.nav==="categories")showStatCats();}
+});
+
+function annsForBase(bn){var arr=[];for(var k=0;k<names.length;k++){if(baseName(names[k])===bn){var inf=DATA[names[k]];for(var m=0;m<inf.announcements.length;m++)arr.push(inf.announcements[m]);}}return arr;}
+
+function showOverview(){clearStatActive();
+  var h='<h2>Daily Briefing <span class="badge">'+ALL_ANN.length+' announcements</span></h2>';
+  h+='<div class="section-label">Competitors with News Today</div>';
+  for(var i=0;i<baseNames.length;i++){var bn=baseNames[i];if(baseActive[bn]){h+='<div class="comp-card" data-comp="'+esc(bn)+'"><div><div class="name">'+esc(bn)+'</div><div class="cat">'+esc(baseCatMap[bn].join(", "))+'</div></div><div class="count">'+compCounts[bn]+'</div></div>';}}
+  h+='<div class="section-label">No News Today</div>';
+  for(var i=0;i<baseNames.length;i++){var bn=baseNames[i];if(!baseActive[bn]){h+='<div class="comp-card inactive"><div><div class="name">'+esc(bn)+'</div><div class="cat">'+esc(baseCatMap[bn].join(", "))+'</div></div><div class="no-ann">none</div></div>';}}
+  panel.innerHTML=h;
+}
+
+function showStatTracked(){clearStatActive();document.querySelector("[data-action=stat-tracked]").classList.add("active");
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>All Competitors</span></div><h2>Competitors Tracked <span class="badge">'+baseNames.length+'</span></h2>';
+  for(var i=0;i<baseNames.length;i++){var bn=baseNames[i],act=!!baseActive[bn],cnt=compCounts[bn]||0,cls=act?"comp-card":"comp-card inactive";
+    h+='<div class="'+cls+'" data-comp="'+esc(bn)+'"><div><div class="name"><span class="status-dot '+(act?"status-active":"status-inactive")+'"></span>'+esc(bn)+'</div><div class="cat">'+esc(baseCatMap[bn].join(", "))+'</div></div>'+(act?'<div class="count">'+cnt+'</div>':'<div class="no-ann">0</div>')+'</div>';}
+  panel.innerHTML=h;
+}
+
+function showStatAnn(){clearStatActive();document.querySelector("[data-action=stat-ann]").classList.add("active");
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>All Announcements</span></div><h2>All Announcements <span class="badge">'+ALL_ANN.length+'</span></h2>';
+  for(var i=0;i<ALL_ANN.length;i++)h+=annCardHTML(ALL_ANN[i],true);
+  if(ALL_ANN.length===0)h+='<div class="empty-state"><div class="icon">&#128240;</div><p>No competitor announcements found today.</p></div>';
+  panel.innerHTML=h;
+}
+
+function showStatActive(){clearStatActive();document.querySelector("[data-action=stat-active]").classList.add("active");
+  var sorted=[];for(var i=0;i<baseNames.length;i++){if(baseActive[baseNames[i]])sorted.push([baseNames[i],compCounts[baseNames[i]]]);}
+  sorted.sort(function(a,b){return b[1]-a[1];});
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>Active Today</span></div><h2>Active Today <span class="badge">'+sorted.length+'</span></h2>';
+  for(var i=0;i<sorted.length;i++)h+='<div class="comp-card" data-comp="'+esc(sorted[i][0])+'"><div><div class="name"><span class="status-dot status-active"></span>'+esc(sorted[i][0])+'</div><div class="cat">'+esc(baseCatMap[sorted[i][0]].join(", "))+'</div></div><div class="count">'+sorted[i][1]+'</div></div>';
+  h+='<div class="section-label" style="margin-top:24px">No News Today</div><div class="inactive-chips">';
+  for(var i=0;i<baseNames.length;i++){if(!baseActive[baseNames[i]])h+='<span class="inactive-chip">'+esc(baseNames[i])+'</span>';}
+  h+='</div>';panel.innerHTML=h;
+}
+
+function showStatCats(){clearStatActive();document.querySelector("[data-action=stat-cats]").classList.add("active");
+  var allCats={};for(var i=0;i<names.length;i++){var cat=DATA[names[i]].category,bn=baseName(names[i]);if(!allCats[cat])allCats[cat]={comps:{},ann:0};if(DATA[names[i]].announcements.length>0)allCats[cat].comps[bn]=1;allCats[cat].ann+=DATA[names[i]].announcements.length;}
+  var co=Object.keys(allCats).sort(function(a,b){return allCats[b].ann-allCats[a].ann;});
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>Categories</span></div><h2>Categories <span class="badge">'+co.length+'</span></h2>';
+  for(var ci=0;ci<co.length;ci++){var cat=co[ci],d=allCats[cat],color=catColors[cat]||"#888",ncomp=Object.keys(d.comps).length;
+    h+='<div class="cat-card" data-cat="'+esc(cat)+'"><div><div class="cat-name"><span class="cat-dot" style="background:'+color+'"></span>'+esc(cat)+'</div><div class="cat-meta">'+ncomp+' competitors &middot; '+d.ann+' announcements</div></div><div><span class="pill pill-ann">'+d.ann+'</span></div></div>';}
+  panel.innerHTML=h;
+}
+
+function showCompetitor(name){clearStatActive();var bn=baseName(name);if(baseSet[bn]!==1)return;
+  var anns=annsForBase(bn),cats=baseCatMap[bn]||[];
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>'+esc(bn)+'</span></div>';
+  h+='<h2>'+esc(bn)+' <span class="badge">'+anns.length+' announcement'+(anns.length!==1?"s":"")+'</span></h2>';
+  h+='<p style="color:var(--muted);font-size:13px;margin-bottom:18px">Category: <strong style="color:var(--text)">'+esc(cats.join(", "))+'</strong></p>';
+  if(anns.length===0){h+='<div class="empty-state"><div class="icon">&#128236;</div><p>No announcements from this competitor today.</p></div>';}
+  else{for(var i=0;i<anns.length;i++){var a=anns[i];
+    h+='<div class="ann-card"><div><span class="ann-type">'+esc(a.type)+'</span><span class="ann-date-tag">'+fmtDate(a.date)+'</span></div><div class="ann-title">'+esc(a.title)+'</div><div class="ann-summary">'+esc(a.summary)+'</div><a class="source-link" href="'+a.source_url+'" target="_blank" rel="noopener">&#8599; View Full Source</a></div>';}}
+  panel.innerHTML=h;
+}
+
+function showCategory(category){clearStatActive();
+  var actMap={},inactMap={};
+  for(var i=0;i<names.length;i++){if(DATA[names[i]].category===category){var bn=baseName(names[i]);if(DATA[names[i]].announcements.length>0){if(!actMap[bn])actMap[bn]=[];for(var m=0;m<DATA[names[i]].announcements.length;m++)actMap[bn].push(DATA[names[i]].announcements[m]);}else{inactMap[bn]=1;}}}
+  var actKeys=Object.keys(actMap);var total=0;for(var i=0;i<actKeys.length;i++)total+=actMap[actKeys[i]].length;
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><a data-nav="categories">Categories</a><span class="sep">&rsaquo;</span><span>'+esc(category)+'</span></div>';
+  h+='<h2>'+esc(category)+' <span class="badge">'+total+' announcement'+(total!==1?"s":"")+'</span></h2>';
+  for(var i=0;i<actKeys.length;i++){var bn=actKeys[i],list=actMap[bn];
+    h+='<div class="section-label" style="margin-top:24px;cursor:pointer;color:var(--accent)" data-showcomp="'+esc(bn)+'">'+esc(bn)+' ('+list.length+') &#8599;</div>';
+    for(var j=0;j<list.length;j++){var a=list[j];
+      h+='<div class="ann-card"><div><span class="ann-type">'+esc(a.type)+'</span><span class="ann-date-tag">'+fmtDate(a.date)+'</span></div><div class="ann-title">'+esc(a.title)+'</div><div class="ann-summary">'+esc(a.summary)+'</div><a class="source-link" href="'+a.source_url+'" target="_blank" rel="noopener">&#8599; View Full Source</a></div>';}}
+  var inactKeys=Object.keys(inactMap);
+  if(inactKeys.length>0){h+='<div class="section-label" style="margin-top:20px">No News Today</div><div class="inactive-chips">';for(var i=0;i<inactKeys.length;i++)h+='<span class="inactive-chip">'+esc(inactKeys[i])+'</span>';h+='</div>';}
+  panel.innerHTML=h;
+}
+showOverview();
+})();
+</script>
+</body>
+</html>
