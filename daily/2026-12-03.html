@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F5 Daily Briefing - December 03, 2026</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+:root{--bg:#0f1117;--surface:#1a1d27;--card:#22263a;--border:#2e3347;--text:#e2e4ea;--muted:#8b8fa3;--accent:#76b900;--accent2:#00b4d8;--danger:#ff4d6a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1d27,#22263a);border-bottom:1px solid var(--border);padding:24px 40px;display:flex;justify-content:space-between;align-items:center}
+.header-left h1{font-size:26px;font-weight:700;margin-bottom:6px}
+.header-left h1 span{color:var(--accent)}
+.header-left p{color:var(--muted);font-size:14px}
+.header-right{display:flex;gap:10px}
+.export-btn{background:var(--accent);color:#000;border:none;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit}
+.export-btn:hover{opacity:.9}
+.stats-bar{display:flex;gap:20px;padding:20px 40px;border-bottom:1px solid var(--border);background:var(--surface)}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 24px;min-width:150px;cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 16px rgba(118,185,0,.15)}
+.stat-card.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(118,185,0,.3)}
+.stat-card .num{font-size:32px;font-weight:700;color:var(--accent)}
+.stat-card .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.stat-card .hint{font-size:10px;color:var(--accent);margin-top:6px;opacity:0;transition:opacity .2s}
+.stat-card:hover .hint{opacity:1}
+.main{display:flex;gap:0;min-height:calc(100vh - 180px)}
+.charts-panel{flex:0 0 50%;padding:24px 20px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.chart-container{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;flex:1;min-height:320px}
+.detail-panel{flex:1;padding:24px 40px 24px 20px;overflow-y:auto;max-height:calc(100vh - 180px)}
+.detail-panel h2{font-size:18px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.detail-panel h2 .badge{background:var(--accent);color:#000;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.breadcrumb a{color:var(--accent);cursor:pointer;text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb .sep{color:var(--border)}
+.ann-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:12px;transition:border-color .2s}
+.ann-card:hover{border-color:var(--accent)}
+.ann-card .ann-title{font-size:15px;font-weight:600;margin-bottom:8px}
+.ann-card .ann-type{display:inline-block;background:rgba(118,185,0,.15);color:var(--accent);font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px}
+.ann-card .ann-comp-tag{display:inline-block;background:rgba(0,180,216,.15);color:var(--accent2);font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px;margin-left:6px}
+.ann-card .ann-date-tag{display:inline-block;background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px;margin-left:6px}
+.ann-card .ann-summary{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.ann-card .source-link{display:inline-flex;align-items:center;gap:4px;color:var(--accent2);font-size:12px;text-decoration:none;font-weight:500}
+.ann-card .source-link:hover{text-decoration:underline}
+.comp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s,background .2s}
+.comp-card:hover{border-color:var(--accent);background:var(--card)}
+.comp-card .name{font-size:14px;font-weight:600}
+.comp-card .cat{font-size:11px;color:var(--muted);margin-top:2px}
+.comp-card .count{background:var(--accent);color:#000;font-size:12px;font-weight:700;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.comp-card .no-ann{color:var(--muted);font-size:11px;font-style:italic}
+.comp-card.inactive{opacity:.5;cursor:default}
+.comp-card.inactive:hover{border-color:var(--border);background:var(--surface)}
+.cat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s,background .2s}
+.cat-card:hover{border-color:var(--accent);background:var(--card)}
+.cat-card .cat-name{font-size:14px;font-weight:600}
+.cat-card .cat-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.cat-card .cat-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+.pill{font-size:11px;padding:2px 10px;border-radius:12px;font-weight:600}
+.pill-ann{background:rgba(118,185,0,.15);color:var(--accent)}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:20px 0 8px;font-weight:600}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px}
+.status-active{background:var(--accent)}.status-inactive{background:#444}
+.inactive-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.inactive-chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;color:var(--muted)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .icon{font-size:48px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <h1>F5 Daily Briefing &ndash; <span>Thursday, December 03, 2026</span></h1>
+    <p><a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600">&larr; Back to Hub</a> &middot; Daily competitive intelligence covering 22 F5 competitors</p>
+  </div>
+  <div class="header-right">
+    <a class="pdf-btn" href="../daily_pdf/20261203-F5_Dailiy_Competitive_Briefing.pdf" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:rgba(118,185,0,.13);border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;margin-right:8px;transition:background .2s">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      View as PDF
+    </a>
+    <button class="export-btn" id="exportBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export CSV
+    </button>
+  </div>
+</div>
+<div class="stats-bar">
+  <div class="stat-card" data-action="stat-tracked"><div class="num">22</div><div class="label">Competitors Tracked</div><div class="hint">&#9654; Click to view</div></div>
+  <div class="stat-card" data-action="stat-ann"><div class="num">28</div><div class="label">Announcements Today</div><div class="hint">&#9654; Click to view all</div></div>
+  <div class="stat-card" data-action="stat-active"><div class="num">16</div><div class="label">Active Today</div><div class="hint">&#9654; Click to view</div></div>
+  <div class="stat-card" data-action="stat-cats"><div class="num">5</div><div class="label">Active Categories</div><div class="hint">&#9654; Click to view</div></div>
+</div>
+<div class="main">
+  <div class="charts-panel">
+    <div class="chart-container" id="chart-competitor"></div>
+    <div class="chart-container" id="chart-category"></div>
+  </div>
+  <div class="detail-panel" id="detail-panel"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var DATA={"Palo Alto Networks": {"category": "Platforms", "announcements": [{"title": "Palo Alto Networks and AWS embed Prisma Access in AWS via Amazon VPC SSE Connect", "summary": "Palo Alto Networks and AWS extended Prisma Access into AWS through Amazon VPC SSE Connect, so traffic from users, AI agents, branches and AWS workloads is inspected and policy-enforced inside AWS (over AWS Cloud WAN, up to 10 Gbps) before reaching private apps or the internet. It pitches unified policy and lower TCO for multicloud. Why it matters to F5: PANW is wiring its SASE into AWS's network fabric. Cloud alliances and sellers should push F5's AWS-native app delivery and security story (Distributed Cloud, BIG-IP on AWS) and point to app-layer protection that SSE doesn't cover.", "type": "Partnership", "date": "2026-12-03", "source_url": "https://www.paloaltonetworks.com/blog/sase/palo-alto-networks-aws-evolve-cloud-native-secure-access/"}, {"title": "Advanced WildFire Malware Insights introduced in Strata Cloud Manager", "summary": "Palo Alto Networks introduced Advanced WildFire Malware Insights in Strata Cloud Manager. It turns WildFire from a verdict engine into a source of threat intelligence, with standard malware categories (ransomware, infostealer, trojan and so on) and malware-family attribution to speed up containment. Why it matters to F5: PANW keeps adding context-rich intel to its single management plane. Product marketing should make sure F5's threat intel and observability story (Distributed Cloud console, F5 Insight) shows similar context, not just block/allow verdicts.", "type": "Feature Update", "date": "2026-12-03", "source_url": "https://live.paloaltonetworks.com/t5/community-blogs/beyond-the-verdict-introducing-advanced-wildfire-malware/ba-p/1432689"}]}, "Fortinet ~AI": {"category": "AI Security", "announcements": [{"title": "Fortinet touts new FortiGuard Inline AI Security Service for FortiGate as stock surges", "summary": "Coverage on Dec 3 of Fortinet's UBS conference appearance (held Dec 2) highlighted the new FortiGuard Inline AI Security Service. It's a cloud-delivered service that adds AI-specific inspection and guardrails to FortiGate, and Fortinet framed it as part of a platform push beyond firewalls, targeting low-to-mid-teens subscription growth in 2027. Why it matters to F5: Fortinet is putting AI guardrails on its huge firewall install base, competing head-on with F5 AI Guardrails. Sellers should stress app- and model-layer inspection that a perimeter firewall add-on can't match.", "type": "Product Launch", "date": "2026-12-03", "source_url": "https://www.investing.com/news/stock-market-news/why-is-fortinet-stock-surging-today-93CH-5063858"}]}, "Cisco": {"category": "Platforms", "announcements": [{"title": "Cisco Secure Access adds actionable alerts and full read-API coverage in AI Canvas", "summary": "Cisco made Secure Access Destination List and API Anomaly alerts actionable inside AI Canvas, with trigger visibility and cleanup suggestions. All public Secure Access read APIs can now be queried in natural language, including DLP events, Remote Access VPN sessions and device certificates. Why it matters to F5: Cisco is putting agentic, natural-language operations into its SSE platform. Product and product marketing should compare this with F5's AI Assistant and Distributed Cloud console, and stress natural-language ops for app delivery and security policy.", "type": "Feature Update", "date": "2026-12-03", "source_url": "https://community.cisco.com/t5/secure-access-announcements/announcing-new-secure-access-alerts-all-read-coverage-in-ai/ta-p/5589257"}, {"title": "Cisco: AI-found PQC shortcuts aren't a practical threat, so accelerate migration", "summary": "Cisco responded to newly published research describing a theoretical quantum shortcut against ML-KEM and ML-DSA. It says the attack needs an astronomical number of operations and doesn't threaten NIST PQC standards in practice, and it urges customers to speed up post-quantum migration rather than pause. The post landed the same day as the NSA's PQC advisory, which lifted security stocks. Why it matters to F5: PQC is now a live buying trigger. Sellers and professional services should lead with F5's PQC-ready TLS termination and app delivery as the fastest path to quantum-safe traffic.", "type": "Research", "date": "2026-12-03", "source_url": "https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate"}]}, "Cisco ~AID": {"category": "AI Data Delivery", "announcements": [{"title": "Cisco and Thales Alenia Space partner on Europe's first orbital computing infrastructure", "summary": "Cisco and Thales Alenia Space announced a strategic collaboration to design Europe's first secure, energy-efficient space computing infrastructure: orbital data centers, in-orbit AI processing and space-edge computing linked to terrestrial networks, targeting full capability in the early 2030s. Cisco brings the networking and security. Why it matters to F5: it's a long-horizon move, but it extends Cisco's 'AI networking anywhere' story to sovereign European edge and AI infrastructure. Product teams should watch sovereign and distributed AI-edge demand where F5 traffic management and security could play.", "type": "Partnership", "date": "2026-12-03", "source_url": "https://www.satnow.com/news/details/6275-cisco-and-thales-alenia-space-partner-to-develop-europe-s-first-orbital-computing-infrastructure"}, {"title": "Cisco showcases AI-ready infrastructure customer wins (USGA, Banco do Brasil, CBMM)", "summary": "Cisco published customer proof points for its full-stack AI infrastructure. USGA protects its golfer-facing Rules AI with Cisco AI Defense. Banco do Brasil cut provisioning from 72 hours to 5 minutes on ACI/Nexus fabrics and reduced network energy use by 40%. CBMM consolidated onto UCS X-Series. Why it matters to F5: Cisco is packaging AI networking, compute and AI security as one validated stack with named references. Product marketing should answer with F5 AI data delivery and AI Guardrails customer stories.", "type": "Other", "date": "2026-12-03", "source_url": "https://blogs.cisco.com/insidervoices/how-global-organizations-are-using-cisco-to-make-their-infrastructure-ai-ready"}]}, "CrowdStrike": {"category": "Platforms", "announcements": [{"title": "CrowdStrike named Frost Radar Visionary Leader for Endpoint Security; Falcon Guardian tops $100M ARR", "summary": "Frost & Sullivan named CrowdStrike the Visionary Leader in its 2026 Frost Radar for Endpoint Security, with the top Growth and Innovation scores. The release says Falcon Guardian, its AI Detection and Response product that secures AI agents at the agent, network and endpoint, passed $100M ARR in under a year. Why it matters to F5: CrowdStrike is using its endpoint and Falcon platform reach to claim AI agent security. Product marketing should present F5 AI Guardrails and AI gateway as the runtime control point for agent-to-model and API traffic.", "type": "Research", "date": "2026-12-03", "source_url": "https://www.businesswire.com/news/home/20261202850911/en/CrowdStrike-Named-the-Frost-Radar-Visionary-Leader-for-Endpoint-Security"}, {"title": "CrowdStrike positions Falcon for IT for post-quantum cryptography readiness", "summary": "Following the NSA's PQC guidance, CrowdStrike published steps for PQC migration built around Falcon for IT: automated cryptographic discovery, CBOM creation, a PQC Readiness dashboard, visibility into certificates, algorithms, key sizes and TLS configuration, and phased remediation. Why it matters to F5: endpoint vendors now claim PQC discovery. Sellers and professional services should position F5 as where the PQC fix gets applied to app traffic (hybrid PQC TLS at the ADC) without touching every backend.", "type": "Feature Update", "date": "2026-12-03", "source_url": "https://www.crowdstrike.com/en-us/blog/preparing-for-post-quantum-cryptography/"}]}, "Zscaler": {"category": "Platforms", "announcements": [{"title": "Zscaler Accelerates the Transition to Post-Quantum Security", "summary": "Zscaler endorsed the joint NSA/CISA/ONCD call for faster post-quantum migration and positioned Zscaler Quantum Shield and the Zero Trust Exchange as the way to get there: cryptographic discovery, hybrid post-quantum protection against harvest-now/decrypt-later attacks, and cryptographic agility pushed centrally from the cloud. Why it matters to F5: Zscaler is pitching inline PQC as a SASE platform feature. F5 teams should get BIG-IP/Distributed Cloud PQC TLS proof points in front of customers who are reacting to the government guidance.", "type": "Feature Update", "date": "2026-12-03", "source_url": "https://www.zscaler.com/blogs/company-news/zscaler-accelerates-transition-post-quantum-security"}, {"title": "Zscaler Files Form 425 Merger Communication on CrowdStrike Combination", "summary": "Zscaler filed a Form 425 carrying CEO Jay Chaudhry's TIME interview about the pending merger with CrowdStrike. He frames AI-driven threats as the reason for the deal, pitches end-to-end endpoint-to-cloud security over legacy firewalls, and points to new voice-input AI guardrails. Why it matters to F5: a combined CrowdStrike-Zscaler would be a much bigger platform-consolidation rival in AI security and zero trust. Expect customers to ask about vendor consolidation, and expect partner and alliance dynamics to shift.", "type": "Acquisition", "date": "2026-12-03", "source_url": "https://ir.zscaler.com/sec-filings/sec-filing/425/0001713683-26-000259"}]}, "Check Point Software": {"category": "Platforms", "announcements": [{"title": "Check Point Named a Leader in 2026 Gartner Magic Quadrant for Email Security for the Third Consecutive Year", "summary": "Check Point was named a Leader in Gartner's 2026 Email Security Magic Quadrant for the third year running. It cites AI-powered prevention, platform consolidation across Microsoft 365, Google Workspace and collaboration apps, and new Email Agent Hijacking protection that stops prompt injection aimed at AI assistants that read email. Why it matters to F5: Check Point keeps stretching its prompt-injection message to every AI touchpoint. F5 PMM should sharpen the AI Guardrails story on app- and API-layer AI protection.", "type": "Other", "date": "2026-12-03", "source_url": "https://www.checkpoint.com/press-releases/check-point-named-a-leader-in-the-2026-gartner-magic-quadrant-for-email-security-for-the-third-consecutive-year/"}, {"title": "Post-Quantum Cryptography: What Happened and What to Do This Week", "summary": "After the NSA guidance, Check Point said many customers can turn on post-quantum protection now on existing hardware. That covers ML-KEM (including ML-KEM-1024) for site-to-site and remote-access VPN and management traffic, visibility into PQC-encrypted HTTPS, and hybrid mode. It also laid out a six-step migration plan that starts with a crypto inventory. Why it matters to F5: competitors are moving fast with 'enable PQC today' messages. Sellers and PS should be ready with F5's PQC readiness and migration services.", "type": "Feature Update", "date": "2026-12-03", "source_url": "https://blog.checkpoint.com/security/post-quantum-cryptography-what-happened-and-what-to-do-this-week/"}]}, "Cloudflare": {"category": "Platforms", "announcements": [{"title": "Cloudflare Will Be Fully Post-Quantum in 2027 (Project Quantum Leap)", "summary": "Cloudflare moved its fully post-quantum deadline up from 2029 to 2027, citing AI-accelerated cryptanalysis and the joint government statement. It says 73% of connections already use PQ encryption. Next steps are free post-quantum Merkle Tree Certificates in Q1 2027, PQ JWTs and authenticated TLS/SSH in Q2 2027, and a PQC mandate for critical vendors. Why it matters to F5: Cloudflare is setting the market's PQC timeline and will pressure vendors, F5 included, to match. Product and PMM should publish a clear F5 PQ authentication roadmap.", "type": "Product Launch", "date": "2026-12-03", "source_url": "https://blog.cloudflare.com/project-quantum-leap/"}]}, "Cloudflare ~AID": {"category": "AI Data Delivery", "announcements": [{"title": "Self-Host Workers and Durable Objects with workerd Clustering (Experimental)", "summary": "Cloudflare released experimental workerd clustering. Several self-hosted workerd instances share an object storage bucket (R2, S3, GCS) so they can run stateful Workers and Durable Objects on-prem or on private networks with no central consensus service. Target uses include stateful AI agents and real-time apps. Why it matters to F5: it brings Cloudflare's developer and agent runtime into customer data centers, F5's hybrid and on-prem home turf. Product and PMM should watch how far it moves into self-hosted AI app delivery.", "type": "Feature Update", "date": "2026-12-03", "source_url": "https://developers.cloudflare.com/changelog/post/2026-12-03-workerd-self-hosted-durable-objects/"}]}, "AWS ~AID": {"category": "AI Data Delivery", "announcements": [{"title": "AWS Unveils Resilient Network Graphs Data Center Fabric at re:Invent Day 4", "summary": "At the re:Invent Day 4 keynote, AWS introduced Resilient Network Graphs, which replace fat-tree topologies with quasi-random designs using passive ShuffleBox optics and SprayPoint source routing integrated with EFA. AWS reports 33% higher throughput, 69% fewer routers, 27% lower cost and 40% lower power. Why it matters to F5: hyperscalers are building AI traffic optimization into the fabric itself. F5 should differentiate on app-layer AI traffic management and on-prem AI factory delivery with NVIDIA.", "type": "Product Launch", "date": "2026-12-03", "source_url": "https://www.investing.com/news/transcripts/aws-at-reinvent-2026-betting-on-faster-ai-infrastructure-93CH-5065213"}, {"title": "AWS re:Invent Day 4: Trainium4, Trainium3SR Inference Acceleration and Bedrock Security Threat Check", "summary": "The Day 4 highlights cover Trainium4 (planned for 2027), Trainium3SR SRAM-based inference acceleration for agentic workloads, and Amazon Ergo, which prices by cost per task on Bedrock. They also cover stateful Security Threat Check in Bedrock Guardrails, MCP server hardening against tool poisoning, and MadPot data showing an 800% rise in AI-targeted exploit attempts. Why it matters to F5: AWS is bundling inference infrastructure with native AI guardrails. Cloud alliances and sellers should position F5 AI Guardrails and AI Gateway as multicloud, model-agnostic layers.", "type": "Event", "date": "2026-12-03", "source_url": "https://builder.aws.com/content/3MzhzNyUYHWPrUuupNSiWHu6QqH/aws-reinvent-december-rd-launch-highlights"}]}, "HiddenLayer": {"category": "AI Security", "announcements": []}, "Lasso Security": {"category": "AI Security", "announcements": []}, "Operant AI": {"category": "AI Security", "announcements": []}, "Pillar Security": {"category": "AI Security", "announcements": [{"title": "Paul Hastings confirms it advised Pillar Security on its sale to Vanta", "summary": "Law firm Paul Hastings announced it advised Pillar Security on its sale to Vanta, the security monitoring, risk management and compliance-automation platform. The team was led by M&A partner Ian Engstrand and Aerospace, Defense & Security co-head Gil Savir. This confirms Pillar's runtime guardrails and AI red teaming now sit inside Vanta's compliance-led Agentic Trust Platform (reported at about $150M). It's a direct rival to F5 AI Guardrails and AI Red Team: expect bundled GRC-plus-AI-security offers, and pitch F5's inline, traffic-layer enforcement against an approach that starts from governance.", "type": "Acquisition", "date": "2026-12-03", "source_url": "https://www.paulhastings.com/news-and-recognitions/news/paul-hastings-advises-pillar-security-on-its-sale-to-vanta"}]}, "Mindgard": {"category": "AI Security", "announcements": []}, "Akamai": {"category": "Application Delivery (ADCs)", "announcements": [{"title": "Akamai Details Post-Quantum Deployment: Default Hybrid ML-KEM at Edge and Origin, Certificate Posture Management", "summary": "After the NSA's Dec 2 post-quantum urgency advisory, Akamai said hybrid X25519MLKEM768 key exchange is on by default for client-to-edge and edge-to-origin TLS 1.3. It is working on ML-DSA and Merkle Tree certificates and launched certificate posture checks through DNS Posture Management. It matters to F5 because PQC readiness is quickly becoming a buying criterion for delivery and TLS termination. Field and product marketing should be ready to state F5 BIG-IP and Distributed Cloud PQC support clearly.", "type": "Feature Update", "date": "2026-12-03", "source_url": "https://www.akamai.com/blog/security/post-quantum-readiness-akamai-deployment"}, {"title": "Akamai Cyber Monday 2026 Data: AI Agents Shift Toward Payments as 15.9B Malicious Requests Mitigated", "summary": "Akamai reported 495B requests on Cyber Monday, 12% below Black Friday despite record spending. AI agent add-to-cart activity fell 16% YoY while payment requests rose 4%, and agents spent more time on account tasks. Over five holiday days Akamai mitigated 15.9B malicious requests (about 1 in 160), with CDN offload holding near 82%. It matters to F5 because Akamai is using holiday traffic data as proof of scale for delivery, bot and agent visibility. F5 marketing could answer with its own retail traffic and bot insights.", "type": "Research", "date": "2026-12-03", "source_url": "https://www.akamai.com/blog/trends/2026/dec/cyber-monday-2026-biggest-day-not-busiest"}]}, "Akamai ~AI": {"category": "AI Security", "announcements": [{"title": "Akamai Adds AI Agent Verification Method (Signed vs. Signal-Verified) to Web Security Analytics", "summary": "Akamai set out four confidence levels for AI agent identity (unknown, suspected, declared, verified) and added a verification-method view to Web Security Analytics. It separates agents verified by traditional signals from agents cryptographically signed via Web Bot Auth and Know Your Agent. Teams can then allow known AI crawlers on public pages and look harder at agents hitting login or checkout. It matters to F5 because Akamai is positioning agentic-traffic governance as part of bot management, a direct comparison point for F5 Distributed Cloud Bot Defense and AI security messaging.", "type": "Feature Update", "date": "2026-12-03", "source_url": "https://www.akamai.com/blog/security/signed-vs-signaled-what-ai-agent-identity-proves"}]}, "Fastly ~AID": {"category": "AI Data Delivery", "announcements": [{"title": "Fastly Shares Rise on UBS Conference Remarks: 11x MCP Traffic Growth, Triple-Digit DDoS Growth", "summary": "Fastly stock rose about 6% after CEO Kip Compton and CFO Rich Wong spoke at the UBS Global Technology and AI Conference. They cited four straight quarters of 20%+ revenue growth, 11x growth in Model Context Protocol traffic, 30x growth in model downloads and triple-digit growth in DDoS protection. Security is now 22% of revenue. It matters to F5 because Fastly is pitching itself as AI-era edge infrastructure and cross-selling security, which puts pressure on F5 Distributed Cloud in edge delivery and DDoS deals.", "type": "Event", "date": "2026-12-03", "source_url": "https://www.investing.com/news/stock-market-news/why-is-fastly-stock-surging-today-93CH-5064742"}]}, "Citrix (NetScaler)": {"category": "Application Delivery (ADCs)", "announcements": []}, "A10 Networks": {"category": "Application Delivery (ADCs)", "announcements": [{"title": "A10 Networks Prices $152.5 Million Common Stock Offering", "summary": "A10 Networks priced an underwritten registered direct offering of 5 million shares at $30.50 each, for about $152.5M in gross proceeds (closing Dec 4). The company says it may use the money for working capital and possible acquisitions of complementary businesses or technologies. It matters to F5 because a better-funded A10 could buy its way into AI security or delivery capabilities and step up price-aggressive ADC competition, especially in service-provider and mid-market deals.", "type": "Funding", "date": "2026-12-03", "source_url": "https://www.businesswire.com/news/home/20261203279321/en/A10-Networks-Announces-Pricing-of-%24152.5-Million-Offering-of-Common-Stock"}]}, "Arista Networks": {"category": "AI Data Delivery", "announcements": []}, "HPE / Juniper Networks": {"category": "AI Data Delivery", "announcements": [{"title": "HPE Expands Agentic Self-Driving Networking with Marvis Agentic Harness and CX7300 'Agentic' Access Switch", "summary": "At HPE Discover Barcelona 2026, HPE launched the Marvis agentic harness for policy-governed autonomous network operations, plus the CX7300 switch series with the Vision ASIC VSN400 that runs small local AI models at the edge for anomaly detection and identity-based enforcement. HPE also folds Juniper SRX firewall threat protection into HPE SSE (Q1 availability). It matters to F5 because HPE-Juniper is building a unified, AI-operated networking and security stack that competes for enterprise infrastructure budget and partner mindshare near F5's delivery and security footprint.", "type": "Product Launch", "date": "2026-12-03", "source_url": "https://www.businesswire.com/news/home/20261203651341/en/HPE-Accelerates-Secure-Self-Driving-Networking-With-New-Agentic-AI-and-Security-Innovations?feedref=JjAwJuNHiystnCoBq_hl-bV7DTIYheT0D-1vT4_bKFzt_EW40VMdK6eG-WLfRGUE1fJraLPL1g6AeUGJlCTYs7Oafol48Kkc8KJgZoTHgMu0w8LYSbRdYOj2VdwnuKwa"}]}, "Radware": {"category": "Application Security", "announcements": [{"title": "Radware: 'The PQC Clock Just Got Faster: Why Organizations Must Act Now'", "summary": "Radware's December 3 blog post argues that faster White House and federal timelines for post-quantum cryptography, plus progress in quantum computing, move 'Q-Day' planning forward. It urges enterprises to start upgrading their cryptographic infrastructure now. Why it matters to F5: Radware is building PQC thought leadership around its application protection portfolio, so F5 should make its PQC-ready ADC and WAAP messaging visible in federal and regulated accounts.", "type": "Research", "date": "2026-12-03", "source_url": "https://www.radware.com/blog/"}]}, "Barracuda Networks": {"category": "Application Security", "announcements": [{"title": "Barracuda responds to NSA/CISA post-quantum cryptography guidance", "summary": "Barracuda published a trust-center statement responding to the NSA and CISA post-quantum cryptography guidance issued December 2. It says there is no current impact on its products or customer data, no customer action is needed yet, and it has long been preparing for the PQC transition. Why it matters to F5: competitors are moving fast to own the PQC-readiness story after the federal guidance, so F5 should push its own PQC proof points for TLS termination on BIG-IP and Distributed Cloud.", "type": "Other", "date": "2026-12-03", "source_url": "https://trust.barracuda.com/security/response-to-NSA-and-CISA-post-quantum-cryptography-guidance"}, {"title": "Barracuda opens new Bengaluru hub for global engineering and customer operations", "summary": "Barracuda opened a new office in Bengaluru, India, with a Customer Experience Center. It brings together engineering, sales, support and security operations for the BarracudaONE platform, which covers email, data, network, Managed XDR and application security, and serves APAC and EMEA. Why it matters to F5: the KKR-backed company is investing in R&D and regional customer engagement, which could speed up its app security roadmap and increase competition in India and APAC mid-market deals.", "type": "Other", "date": "2026-12-03", "source_url": "https://cxotoday.com/media-coverage/barracuda-opens-new-office-in-bengaluru-expanding-presence-in-india/"}]}, "Imperva (Thales)": {"category": "Application Security", "announcements": [{"title": "Imperva launches Remote MCP Server (beta) for AI-driven access to WAF and attack data", "summary": "Imperva launched a hosted Remote MCP Server in beta at mcp.imperva.com/mcp. It gives AI clients and agents read-only, role-scoped access to six toolsets covering Attack Analytics, Cloud WAF configuration and usage governance through plain-language queries. OAuth, more toolsets and human-approved write actions are planned for H1 2027. Why it matters to F5: Imperva is pitching agentic security operations for its WAAP stack, so F5 should be ready to show AI-assisted and MCP-based operations for F5 Distributed Cloud WAAP and BIG-IP.", "type": "Product Launch", "date": "2026-12-03", "source_url": "https://www.imperva.com/blog/a-new-way-to-work-with-imperva/"}]}};
+var catColors={"Platforms":"#636efa","AI Security":"#ef553b","AI Data Delivery":"#00cc96","Application Delivery (ADCs)":"#ab63fa","Application Security":"#ffa15a"};
+var cCL=["#76b900","#00b4d8","#ef553b","#ab63fa","#ffa15a","#19d3f3","#ff6692","#636efa","#00cc96","#b6e880","#ff97ff"];
+function baseName(s){return s.replace(/ ~(AI|AID|AD|AS|P)$/,"");}
+var ALL_ANN=[],names=Object.keys(DATA),compCounts={},catCounts={};
+var baseSet={},baseActive={},baseCatMap={};
+for(var i=0;i<names.length;i++){var nm=names[i],bn=baseName(nm),info=DATA[nm],n=info.announcements.length;
+  baseSet[bn]=1;
+  if(!baseCatMap[bn])baseCatMap[bn]=[];
+  if(baseCatMap[bn].indexOf(info.category)<0)baseCatMap[bn].push(info.category);
+  if(n>0){compCounts[bn]=(compCounts[bn]||0)+n;baseActive[bn]=1;}
+  if(!catCounts[info.category])catCounts[info.category]=0;
+  catCounts[info.category]+=n;
+  for(var j=0;j<n;j++){var a=info.announcements[j];ALL_ANN.push({title:a.title,summary:a.summary,source_url:a.source_url,type:a.type,date:a.date,competitor:bn,category:info.category});}}
+var baseNames=Object.keys(baseSet);
+ALL_ANN.sort(function(a,b){if(a.date<b.date)return 1;if(a.date>b.date)return -1;return 0;});
+
+document.getElementById("exportBtn").addEventListener("click",function(){
+  var rows=["Date,Competitor,Category,Type,Title,Summary,Source URL"];
+  for(var i=0;i<ALL_ANN.length;i++){var a=ALL_ANN[i];rows.push([a.date,q(a.competitor),q(a.category),q(a.type),q(a.title),q(a.summary),a.source_url].join(","));}
+  var blob=new Blob([rows.join("\n")],{type:"text/csv"});var lnk=document.createElement("a");lnk.href=URL.createObjectURL(blob);lnk.download="f5_daily_2026-12-03.csv";lnk.click();
+});
+function q(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+
+var pL={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"Segoe UI,system-ui,sans-serif",color:"#e2e4ea",size:12},margin:{t:40,b:10,l:10,r:10},showlegend:true,legend:{font:{size:11},orientation:"v",x:1.02,y:0.5}};
+var cl=Object.keys(compCounts),cv=[];for(var i=0;i<cl.length;i++)cv.push(compCounts[cl[i]]);
+if(cl.length>0){
+  Plotly.newPlot("chart-competitor",[{type:"pie",labels:cl,values:cv,textinfo:"label+value",textposition:"inside",hoverinfo:"label+value+percent",marker:{colors:cCL.slice(0,cl.length),line:{color:"#0f1117",width:2}},hole:.35,sort:false}],Object.assign({},pL,{title:{text:"Announcements by Competitor",font:{size:15,color:"#e2e4ea"},x:.01}}),{responsive:true,displayModeBar:false});
+  document.getElementById("chart-competitor").on("plotly_click",function(d){showCompetitor(d.points[0].label);});
+}else{document.getElementById("chart-competitor").innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8b8fa3">No competitor announcements today</div>';}
+
+var catL=[],catV=[],catC=[];var ck=Object.keys(catCounts);
+for(var i=0;i<ck.length;i++){if(catCounts[ck[i]]>0){catL.push(ck[i]);catV.push(catCounts[ck[i]]);catC.push(catColors[ck[i]]||"#888");}}
+if(catL.length>0){
+  Plotly.newPlot("chart-category",[{type:"pie",labels:catL,values:catV,textinfo:"label+value",textposition:"inside",hoverinfo:"label+value+percent",marker:{colors:catC,line:{color:"#0f1117",width:2}},hole:.35,sort:false}],Object.assign({},pL,{title:{text:"Announcements by Category",font:{size:15,color:"#e2e4ea"},x:.01}}),{responsive:true,displayModeBar:false});
+  document.getElementById("chart-category").on("plotly_click",function(d){showCategory(d.points[0].label);});
+}else{document.getElementById("chart-category").innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8b8fa3">No category data today</div>';}
+
+var panel=document.getElementById("detail-panel");
+function clearStatActive(){document.querySelectorAll(".stat-card").forEach(function(e){e.classList.remove("active");});}
+function fmtDate(d){var dt=new Date(d+"T12:00:00");return dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+function annCardHTML(a,showComp){
+  var t='<span class="ann-type">'+esc(a.type)+'</span>';
+  if(showComp)t+='<span class="ann-comp-tag">'+esc(a.competitor)+'</span>';
+  t+='<span class="ann-date-tag">'+fmtDate(a.date)+'</span>';
+  return '<div class="ann-card"><div>'+t+'</div><div class="ann-title">'+esc(a.title)+'</div><div class="ann-summary">'+esc(a.summary)+'</div><a class="source-link" href="'+a.source_url+'" target="_blank" rel="noopener">&#8599; View Full Source</a></div>';
+}
+
+document.querySelectorAll(".stat-card").forEach(function(el){el.addEventListener("click",function(){var a=this.dataset.action;if(a==="stat-tracked")showStatTracked();else if(a==="stat-ann")showStatAnn();else if(a==="stat-active")showStatActive();else if(a==="stat-cats")showStatCats();});});
+panel.addEventListener("click",function(e){
+  var c=e.target.closest(".comp-card:not(.inactive)");if(c&&c.dataset.comp){showCompetitor(c.dataset.comp);return;}
+  var cc=e.target.closest(".cat-card");if(cc&&cc.dataset.cat){showCategory(cc.dataset.cat);return;}
+  var cl2=e.target.closest("[data-showcomp]");if(cl2){showCompetitor(cl2.dataset.showcomp);return;}
+  var bc=e.target.closest("[data-nav]");if(bc){if(bc.dataset.nav==="overview")showOverview();else if(bc.dataset.nav==="categories")showStatCats();}
+});
+
+function annsForBase(bn){var arr=[];for(var k=0;k<names.length;k++){if(baseName(names[k])===bn){var inf=DATA[names[k]];for(var m=0;m<inf.announcements.length;m++)arr.push(inf.announcements[m]);}}return arr;}
+
+function showOverview(){clearStatActive();
+  var h='<h2>Daily Briefing <span class="badge">'+ALL_ANN.length+' announcements</span></h2>';
+  h+='<div class="section-label">Competitors with News Today</div>';
+  for(var i=0;i<baseNames.length;i++){var bn=baseNames[i];if(baseActive[bn]){h+='<div class="comp-card" data-comp="'+esc(bn)+'"><div><div class="name">'+esc(bn)+'</div><div class="cat">'+esc(baseCatMap[bn].join(", "))+'</div></div><div class="count">'+compCounts[bn]+'</div></div>';}}
+  h+='<div class="section-label">No News Today</div>';
+  for(var i=0;i<baseNames.length;i++){var bn=baseNames[i];if(!baseActive[bn]){h+='<div class="comp-card inactive"><div><div class="name">'+esc(bn)+'</div><div class="cat">'+esc(baseCatMap[bn].join(", "))+'</div></div><div class="no-ann">none</div></div>';}}
+  panel.innerHTML=h;
+}
+
+function showStatTracked(){clearStatActive();document.querySelector("[data-action=stat-tracked]").classList.add("active");
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>All Competitors</span></div><h2>Competitors Tracked <span class="badge">'+baseNames.length+'</span></h2>';
+  for(var i=0;i<baseNames.length;i++){var bn=baseNames[i],act=!!baseActive[bn],cnt=compCounts[bn]||0,cls=act?"comp-card":"comp-card inactive";
+    h+='<div class="'+cls+'" data-comp="'+esc(bn)+'"><div><div class="name"><span class="status-dot '+(act?"status-active":"status-inactive")+'"></span>'+esc(bn)+'</div><div class="cat">'+esc(baseCatMap[bn].join(", "))+'</div></div>'+(act?'<div class="count">'+cnt+'</div>':'<div class="no-ann">0</div>')+'</div>';}
+  panel.innerHTML=h;
+}
+
+function showStatAnn(){clearStatActive();document.querySelector("[data-action=stat-ann]").classList.add("active");
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>All Announcements</span></div><h2>All Announcements <span class="badge">'+ALL_ANN.length+'</span></h2>';
+  for(var i=0;i<ALL_ANN.length;i++)h+=annCardHTML(ALL_ANN[i],true);
+  if(ALL_ANN.length===0)h+='<div class="empty-state"><div class="icon">&#128240;</div><p>No competitor announcements found today.</p></div>';
+  panel.innerHTML=h;
+}
+
+function showStatActive(){clearStatActive();document.querySelector("[data-action=stat-active]").classList.add("active");
+  var sorted=[];for(var i=0;i<baseNames.length;i++){if(baseActive[baseNames[i]])sorted.push([baseNames[i],compCounts[baseNames[i]]]);}
+  sorted.sort(function(a,b){return b[1]-a[1];});
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>Active Today</span></div><h2>Active Today <span class="badge">'+sorted.length+'</span></h2>';
+  for(var i=0;i<sorted.length;i++)h+='<div class="comp-card" data-comp="'+esc(sorted[i][0])+'"><div><div class="name"><span class="status-dot status-active"></span>'+esc(sorted[i][0])+'</div><div class="cat">'+esc(baseCatMap[sorted[i][0]].join(", "))+'</div></div><div class="count">'+sorted[i][1]+'</div></div>';
+  h+='<div class="section-label" style="margin-top:24px">No News Today</div><div class="inactive-chips">';
+  for(var i=0;i<baseNames.length;i++){if(!baseActive[baseNames[i]])h+='<span class="inactive-chip">'+esc(baseNames[i])+'</span>';}
+  h+='</div>';panel.innerHTML=h;
+}
+
+function showStatCats(){clearStatActive();document.querySelector("[data-action=stat-cats]").classList.add("active");
+  var allCats={};for(var i=0;i<names.length;i++){var cat=DATA[names[i]].category,bn=baseName(names[i]);if(!allCats[cat])allCats[cat]={comps:{},ann:0};if(DATA[names[i]].announcements.length>0)allCats[cat].comps[bn]=1;allCats[cat].ann+=DATA[names[i]].announcements.length;}
+  var co=Object.keys(allCats).sort(function(a,b){return allCats[b].ann-allCats[a].ann;});
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>Categories</span></div><h2>Categories <span class="badge">'+co.length+'</span></h2>';
+  for(var ci=0;ci<co.length;ci++){var cat=co[ci],d=allCats[cat],color=catColors[cat]||"#888",ncomp=Object.keys(d.comps).length;
+    h+='<div class="cat-card" data-cat="'+esc(cat)+'"><div><div class="cat-name"><span class="cat-dot" style="background:'+color+'"></span>'+esc(cat)+'</div><div class="cat-meta">'+ncomp+' competitors &middot; '+d.ann+' announcements</div></div><div><span class="pill pill-ann">'+d.ann+'</span></div></div>';}
+  panel.innerHTML=h;
+}
+
+function showCompetitor(name){clearStatActive();var bn=baseName(name);if(baseSet[bn]!==1)return;
+  var anns=annsForBase(bn),cats=baseCatMap[bn]||[];
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>'+esc(bn)+'</span></div>';
+  h+='<h2>'+esc(bn)+' <span class="badge">'+anns.length+' announcement'+(anns.length!==1?"s":"")+'</span></h2>';
+  h+='<p style="color:var(--muted);font-size:13px;margin-bottom:18px">Category: <strong style="color:var(--text)">'+esc(cats.join(", "))+'</strong></p>';
+  if(anns.length===0){h+='<div class="empty-state"><div class="icon">&#128236;</div><p>No announcements from this competitor today.</p></div>';}
+  else{for(var i=0;i<anns.length;i++){var a=anns[i];
+    h+='<div class="ann-card"><div><span class="ann-type">'+esc(a.type)+'</span><span class="ann-date-tag">'+fmtDate(a.date)+'</span></div><div class="ann-title">'+esc(a.title)+'</div><div class="ann-summary">'+esc(a.summary)+'</div><a class="source-link" href="'+a.source_url+'" target="_blank" rel="noopener">&#8599; View Full Source</a></div>';}}
+  panel.innerHTML=h;
+}
+
+function showCategory(category){clearStatActive();
+  var actMap={},inactMap={};
+  for(var i=0;i<names.length;i++){if(DATA[names[i]].category===category){var bn=baseName(names[i]);if(DATA[names[i]].announcements.length>0){if(!actMap[bn])actMap[bn]=[];for(var m=0;m<DATA[names[i]].announcements.length;m++)actMap[bn].push(DATA[names[i]].announcements[m]);}else{inactMap[bn]=1;}}}
+  var actKeys=Object.keys(actMap);var total=0;for(var i=0;i<actKeys.length;i++)total+=actMap[actKeys[i]].length;
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><a data-nav="categories">Categories</a><span class="sep">&rsaquo;</span><span>'+esc(category)+'</span></div>';
+  h+='<h2>'+esc(category)+' <span class="badge">'+total+' announcement'+(total!==1?"s":"")+'</span></h2>';
+  for(var i=0;i<actKeys.length;i++){var bn=actKeys[i],list=actMap[bn];
+    h+='<div class="section-label" style="margin-top:24px;cursor:pointer;color:var(--accent)" data-showcomp="'+esc(bn)+'">'+esc(bn)+' ('+list.length+') &#8599;</div>';
+    for(var j=0;j<list.length;j++){var a=list[j];
+      h+='<div class="ann-card"><div><span class="ann-type">'+esc(a.type)+'</span><span class="ann-date-tag">'+fmtDate(a.date)+'</span></div><div class="ann-title">'+esc(a.title)+'</div><div class="ann-summary">'+esc(a.summary)+'</div><a class="source-link" href="'+a.source_url+'" target="_blank" rel="noopener">&#8599; View Full Source</a></div>';}}
+  var inactKeys=Object.keys(inactMap);
+  if(inactKeys.length>0){h+='<div class="section-label" style="margin-top:20px">No News Today</div><div class="inactive-chips">';for(var i=0;i<inactKeys.length;i++)h+='<span class="inactive-chip">'+esc(inactKeys[i])+'</span>';h+='</div>';}
+  panel.innerHTML=h;
+}
+showOverview();
+})();
+</script>
+</body>
+</html>
