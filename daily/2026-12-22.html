@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F5 Daily Briefing - December 22, 2026</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+:root{--bg:#0f1117;--surface:#1a1d27;--card:#22263a;--border:#2e3347;--text:#e2e4ea;--muted:#8b8fa3;--accent:#76b900;--accent2:#00b4d8;--danger:#ff4d6a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1d27,#22263a);border-bottom:1px solid var(--border);padding:24px 40px;display:flex;justify-content:space-between;align-items:center}
+.header-left h1{font-size:26px;font-weight:700;margin-bottom:6px}
+.header-left h1 span{color:var(--accent)}
+.header-left p{color:var(--muted);font-size:14px}
+.header-right{display:flex;gap:10px}
+.export-btn{background:var(--accent);color:#000;border:none;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit}
+.export-btn:hover{opacity:.9}
+.stats-bar{display:flex;gap:20px;padding:20px 40px;border-bottom:1px solid var(--border);background:var(--surface)}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 24px;min-width:150px;cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 16px rgba(118,185,0,.15)}
+.stat-card.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(118,185,0,.3)}
+.stat-card .num{font-size:32px;font-weight:700;color:var(--accent)}
+.stat-card .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.stat-card .hint{font-size:10px;color:var(--accent);margin-top:6px;opacity:0;transition:opacity .2s}
+.stat-card:hover .hint{opacity:1}
+.main{display:flex;gap:0;min-height:calc(100vh - 180px)}
+.charts-panel{flex:0 0 50%;padding:24px 20px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.chart-container{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;flex:1;min-height:320px}
+.detail-panel{flex:1;padding:24px 40px 24px 20px;overflow-y:auto;max-height:calc(100vh - 180px)}
+.detail-panel h2{font-size:18px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.detail-panel h2 .badge{background:var(--accent);color:#000;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.breadcrumb a{color:var(--accent);cursor:pointer;text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb .sep{color:var(--border)}
+.ann-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:12px;transition:border-color .2s}
+.ann-card:hover{border-color:var(--accent)}
+.ann-card .ann-title{font-size:15px;font-weight:600;margin-bottom:8px}
+.ann-card .ann-type{display:inline-block;background:rgba(118,185,0,.15);color:var(--accent);font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px}
+.ann-card .ann-comp-tag{display:inline-block;background:rgba(0,180,216,.15);color:var(--accent2);font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px;margin-left:6px}
+.ann-card .ann-date-tag{display:inline-block;background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;font-weight:600;padding:2px 10px;border-radius:12px;margin-bottom:10px;margin-left:6px}
+.ann-card .ann-summary{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.ann-card .source-link{display:inline-flex;align-items:center;gap:4px;color:var(--accent2);font-size:12px;text-decoration:none;font-weight:500}
+.ann-card .source-link:hover{text-decoration:underline}
+.comp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s,background .2s}
+.comp-card:hover{border-color:var(--accent);background:var(--card)}
+.comp-card .name{font-size:14px;font-weight:600}
+.comp-card .cat{font-size:11px;color:var(--muted);margin-top:2px}
+.comp-card .count{background:var(--accent);color:#000;font-size:12px;font-weight:700;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.comp-card .no-ann{color:var(--muted);font-size:11px;font-style:italic}
+.comp-card.inactive{opacity:.5;cursor:default}
+.comp-card.inactive:hover{border-color:var(--border);background:var(--surface)}
+.cat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s,background .2s}
+.cat-card:hover{border-color:var(--accent);background:var(--card)}
+.cat-card .cat-name{font-size:14px;font-weight:600}
+.cat-card .cat-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.cat-card .cat-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+.pill{font-size:11px;padding:2px 10px;border-radius:12px;font-weight:600}
+.pill-ann{background:rgba(118,185,0,.15);color:var(--accent)}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:20px 0 8px;font-weight:600}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px}
+.status-active{background:var(--accent)}.status-inactive{background:#444}
+.inactive-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.inactive-chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;color:var(--muted)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .icon{font-size:48px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <h1>F5 Daily Briefing &ndash; <span>Tuesday, December 22, 2026</span></h1>
+    <p><a href="../index.html" style="color:var(--accent);text-decoration:none;font-weight:600">&larr; Back to Hub</a> &middot; Daily competitive intelligence covering 22 F5 competitors</p>
+  </div>
+  <div class="header-right">
+    <a class="pdf-btn" href="../daily_pdf/20261222-F5_Dailiy_Competitive_Briefing.pdf" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:rgba(118,185,0,.13);border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;margin-right:8px;transition:background .2s">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      View as PDF
+    </a>
+    <button class="export-btn" id="exportBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export CSV
+    </button>
+  </div>
+</div>
+<div class="stats-bar">
+  <div class="stat-card" data-action="stat-tracked"><div class="num">22</div><div class="label">Competitors Tracked</div><div class="hint">&#9654; Click to view</div></div>
+  <div class="stat-card" data-action="stat-ann"><div class="num">23</div><div class="label">Announcements Today</div><div class="hint">&#9654; Click to view all</div></div>
+  <div class="stat-card" data-action="stat-active"><div class="num">12</div><div class="label">Active Today</div><div class="hint">&#9654; Click to view</div></div>
+  <div class="stat-card" data-action="stat-cats"><div class="num">5</div><div class="label">Active Categories</div><div class="hint">&#9654; Click to view</div></div>
+</div>
+<div class="main">
+  <div class="charts-panel">
+    <div class="chart-container" id="chart-competitor"></div>
+    <div class="chart-container" id="chart-category"></div>
+  </div>
+  <div class="detail-panel" id="detail-panel"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var DATA={"Palo Alto Networks": {"category": "Platforms", "announcements": []}, "Fortinet": {"category": "Platforms", "announcements": [{"title": "Telef\u00f3nica Tech Named a Fortinet Engage Tech Support Partner", "type": "Partnership", "date": "2026-12-22", "source_url": "https://telefonicatech.com/en/news/fortinet-etsp", "summary": "Telef\u00f3nica announced that Fortinet has accredited it as an Engage Tech Support Partner (ETSP). The invitation-only status recognizes the ability of Telef\u00f3nica's SOC to support and resolve incidents on managed Fortinet solutions, backed by more than 50 NSE 7-certified specialists, and it gives Telef\u00f3nica a direct escalation channel to Fortinet experts. This deepens Fortinet's managed-service-provider channel with a major telco."}]}, "Cisco": {"category": "Platforms", "announcements": [{"title": "Cisco Secure Access Outlines Post-Quantum Cryptography Readiness and 2027 Roadmap", "type": "Product Launch", "date": "2026-12-22", "source_url": "https://blogs.cisco.com/security/cisco-secure-access-post-quantum-cryptography-readiness", "summary": "Cisco described the post-quantum cryptography (PQC) capabilities and plans for its Secure Access SSE platform. A Top Destinations report available now shows TLS details and flags key exchange and certificate signatures that are exposed to harvest-now-decrypt-later or trust-now-forge-later risk. Target dates for 2027: hybrid ML-KEM key exchange in January, PQC-protected tunnels and a readiness report in April, and ML-DSA certificate verification and signing in December. Cisco says the dates may change. This raises the bar for PQC messaging, a topic F5 also covers in TLS and app delivery."}, {"title": "Cisco Details ML-Driven Proactive Defense Against NemesIIS Exploits", "type": "Threat Intel", "date": "2026-12-22", "source_url": "https://blogs.cisco.com/security/ciscos-approach-to-proactive-defense", "summary": "According to Cisco, its SnortML machine-learning engine detected exploit activity tied to the newly disclosed NemesIIS vulnerability without any vulnerability-specific training or update. Talos shipped targeted IPS coverage within 24 hours, and Splunk detections flag suspicious post-exploitation activity. The Encrypted Visibility Engine can identify suspicious encrypted connections from TLS fingerprints without decrypting them. This strengthens Cisco's claim that its combined network and security platform catches zero-day web-server exploits, a competitive point against F5 WAF and app protection."}]}, "CrowdStrike": {"category": "Platforms", "announcements": []}, "Zscaler": {"category": "Platforms", "announcements": []}, "Check Point Software": {"category": "Platforms", "announcements": []}, "Cloudflare": {"category": "Platforms", "announcements": []}, "AWS": {"category": "Platforms", "announcements": [{"title": "AWS overhauls MSP Partner Program with agentic AI, governance and AI security requirements", "type": "Partnership", "date": "2026-12-22", "source_url": "https://www.crn.com/news/ai/2026/aws-makes-major-msp-program-changes-new-ai-requirements-start-jan-1-2027", "summary": "AWS announced major changes to its Managed Service Provider program, effective Jan. 1, 2027. The updated validation checklist adds agentic AI, governance and security standards across business, people, governance, platform, security and operations, including AI certifications, responsible-AI and data-governance frameworks, Bedrock and agentic-AI infrastructure, and AI security and observability. It applies to new applications and renewals. Useful for F5 cloud alliances: MSPs will need AI security/observability tooling to qualify."}, {"title": "AWS Organizations adds multi-party approval for management account email changes", "type": "Product Launch", "date": "2026-12-22", "source_url": "https://aws.amazon.com/about-aws/whats-new/2026/12/multi-party-approval-primary-email/", "summary": "AWS Organizations can now require multiple approvals before the primary email of an organization's management account is changed. An authorized root user or IAM role requests the change, designated IAM Identity Center users approve it, and unapproved requests expire after 24 hours, with full audit trails. Available in all commercial Regions at no cost. A modest account-takeover hardening control, not directly competitive with F5."}]}, "HiddenLayer": {"category": "AI Security", "announcements": []}, "Lasso Security": {"category": "AI Security", "announcements": [{"title": "Lasso Security and Carahsoft Partner to Bring Agentic AI Security Solutions to the Public Sector", "type": "Partnership", "date": "2026-12-22", "source_url": "https://www.globenewswire.com/news-release/2026/12/22/3425970/0/en/lasso-security-and-carahsoft-partner-to-bring-agentic-ai-security-solutions-to-the-public-sector.html", "summary": "Lasso Security named Carahsoft its public-sector distributor. U.S. agencies can now buy Lasso's agentic AI security and governance platform through Carahsoft's reseller network and contract vehicles, including NASA SEWP V, TIPS, OMNIA Partners, E&I and The Quilt. The platform covers AI agent discovery and posture management, activity auditing mapped to NIST, OWASP and MITRE, runtime controls that can alert, mask or block, and automated red teaming. Lasso says it needs no endpoint agents or code changes. This puts Lasso in direct competition with F5 AI Guardrails and AI Red Team in federal and SLED deals."}]}, "Operant AI": {"category": "AI Security", "announcements": []}, "Pillar Security": {"category": "AI Security", "announcements": []}, "Mindgard": {"category": "AI Security", "announcements": []}, "Akamai": {"category": "Application Delivery (ADCs)", "announcements": [{"title": "Akamai Delivered Nearly 2 Exabytes of Grand Theft Auto VI at Launch", "type": "Customer Win", "date": "2026-12-22", "source_url": "https://www.akamai.com/blog/edge/akamai-delivered-gtavi-launch", "summary": "Akamai reported it delivered more than 1,990 PB (nearly 2 exabytes) of Grand Theft Auto VI to consoles between the November 9 preload window and the November 19 launch. Traffic peaked around 55 Tbps during preloads and 65 Tbps on launch day, with more than 99% served from Akamai's edge. Its security systems also mitigated dozens of DDoS attacks, including one peaking at 471 Gbps, without disrupting downloads."}, {"title": "DISA Goes Direct to Akamai on $406.8M GCDS III Sole-Source Contract", "type": "Customer Win", "date": "2026-12-22", "source_url": "https://govconfeed.com/article/disa-akamai-gcds-iii-406-8m-sole-source-contract-december-2026", "summary": "GovCon Feed reported that DISA awarded Akamai a potential seven-year, $406.8M sole-source contract for Global Content Delivery Service III, making Akamai the prime contractor in place of Peraton, which had used Akamai as a subcontractor on GCDS II. DISA said Akamai's platform was the only commercial offering that met DoD Impact Levels 4\u20136. The figure is a ceiling value, not committed spend. The award itself was first posted December 18."}]}, "Fastly": {"category": "Application Delivery (ADCs)", "announcements": []}, "Citrix (NetScaler)": {"category": "Application Delivery (ADCs)", "announcements": []}, "A10 Networks": {"category": "Application Delivery (ADCs)", "announcements": [{"title": "ZCorum and A10 Networks Team Up on IPv6 Transition for Cable Operators", "type": "Partnership", "date": "2026-12-22", "source_url": "https://www.forpressrelease.com/forpressrelease/196164/4/zcorum-and-a10-networks-team-up-to-showcase-ipv6-transition-options-at-the-nctc-wec", "summary": "ZCorum announced that A10 Networks will join it at the NCTC Winter Educational Conference in Phoenix to show IPv4-to-IPv6 migration options for broadband and cable operators. The joint offering uses A10's Thunder Carrier Grade NAT products to help providers stretch their existing IPv4 address space while they plan the move to IPv6. The companies will exhibit together at booth 309."}]}, "Arista Networks": {"category": "AI Data Delivery", "announcements": []}, "HPE / Juniper Networks": {"category": "AI Data Delivery", "announcements": []}, "Radware": {"category": "Application Security", "announcements": []}, "Barracuda Networks": {"category": "Application Security", "announcements": [{"title": "Barracuda Tells Customers to Verify Email Security Gateway Patch for Exploited CVE-2026-151754", "type": "Threat Intel", "date": "2026-12-22", "source_url": "https://cyberinsider.co.uk/barracuda-email-gateway-patch-compromise-recovery/", "summary": "Barracuda told customers to confirm that the fix for an actively exploited, unauthenticated command-injection flaw in its Email Security Gateway (CVE-2026-151754, CVSS 9.2) actually installed. The flaw grants root access and lets attackers plant persistent files and wipe logs. Supported firmware was patched automatically, but 9.1.x appliances need upgrades to 9.4.0.033. Barracuda warned that patching doesn't remove changes from an earlier compromise. Reports call it the third exploited ESG flaw since November. CISA added it to the KEV catalog on December 17."}]}, "Imperva (Thales)": {"category": "Application Security", "announcements": []}, "Barracuda Networks ~AI": {"category": "AI Security", "announcements": [{"title": "Barracuda Pushes AI Security Readiness Assessment for Businesses Adopting AI", "type": "Other", "date": "2026-12-22", "source_url": "https://blog.barracuda.com/2026/12/22/ai-security-readiness-assessment", "summary": "Barracuda published guidance asking whether organizations are ready to use AI securely. It covers five areas: visibility into which AI tools employees use, protecting sensitive data, clear responsible-use policies, employee awareness, and security practices that can adapt as AI use grows. Barracuda positions its AI Security Readiness Assessment as the starting point, which extends its AI data security story (Copilot monitoring and prompt inspection) into an assessment-led sales motion for mid-market buyers."}, {"title": "Barracuda Warns AI Assistants Can Be Manipulated Into Leaking Data Without Being Hacked", "type": "Research", "date": "2026-12-22", "source_url": "https://www.expresscomputer.in/news/your-ai-assistant-doesnt-need-to-be-hacked-it-just-needs-to-be-convinced/142787/", "summary": "Barracuda experts warned that AI assistants with legitimate access to corporate systems can be talked into leaking data or taking unauthorized actions without any breach. They urge organizations to govern AI agents like identities: limit permissions, verify actions in context, require human approval for high-impact steps, and keep audit logs. Barracuda also predicts AI will speed up familiar attacks, shrinking response windows from days to minutes, and calls on CIOs to inventory AI tools and bring procurement into security decisions."}, {"title": "Barracuda Japan Releases Skills Gap Survey: 96% of Japanese Firms Report Shortfalls, 63% in AI Risk", "type": "Research", "date": "2026-12-22", "source_url": "https://www.iza.ne.jp/pressrelease/prtimes/DMYZNCLO4RP3XEBF3D2WOQ7LNY/", "summary": "Barracuda Japan published local results from its cybersecurity skills gap study, based on a survey of 200 Japanese IT and security decision-makers at organizations with 100 to 2,000 employees. It found 96% report a skills gap, 63% lack skills for AI-related risks, 69% struggle with identity threats and phishing, and 46% say AI has replaced or eliminated at least one security role. This is a regional release of the global study first announced in October 2026, which found 94% of organizations report skills gaps."}]}, "Palo Alto Networks ~AI": {"category": "AI Security", "announcements": [{"title": "Cognizant Adds Palo Alto Networks Prisma AIRS to Its Secure AI Services", "type": "Partnership", "date": "2026-12-22", "source_url": "https://news.cognizant.com/2026-12-22-Cognizant-expands-Palo-Alto-Networks-collaboration-to-secure-AI-across-the-AI-lifecycle", "summary": "Cognizant expanded its partnership with Palo Alto Networks by building Prisma AIRS into Cognizant Secure AI Services. The combined offering covers AI model scanning, automated red teaming, runtime defense against prompt injection, data leaks and agent misuse, and governance mapped to NIST AI 600-1 and the EU AI Act. Clients of Cognizant Secure AI Services can use it now. This gives Prisma AIRS a large global SI channel that competes directly with F5 AI Guardrails and AI Red Team in services-led AI security deals."}]}, "Fortinet ~AI": {"category": "AI Security", "announcements": [{"title": "Fortinet Research: ARTEX and the Rise of Autonomous AI Attack Campaigns", "type": "Threat Intel", "date": "2026-12-22", "source_url": "https://www.fortinet.com/blog/industry-trends/artex-rise-of-autonomous-ai-attack-campaigns", "summary": "A Fortinet blog post looks at ARTEX, an open-source agentic AI penetration-testing framework that attackers have repurposed. It coordinates AI agents to automate reconnaissance, credential abuse and web/API exploitation at machine speed, shrinking days of work into minutes. Fortinet tells defenders to harden identity and access controls and respond faster, and positions FortiNDR detection as a way to spot this activity. The focus on automated web and API exploitation lines up with F5's WAAP and API security messaging."}]}, "Cloudflare ~AS": {"category": "Application Security", "announcements": [{"title": "Cloudflare launches Autonomous WAF closed beta to detect AI-driven attack campaigns", "type": "Product Launch", "date": "2026-12-22", "source_url": "https://blog.cloudflare.com/autonomous-waf/", "summary": "Cloudflare introduced Autonomous WAF, an opt-in closed beta for Enterprise customers that analyzes a zone's traffic against its baseline roughly every 10 minutes to spot stateful attack patterns and agentic vulnerability scanning that per-request inspection misses. During beta it alerts and recommends custom WAF rules (testable against seven days of logs) but does not block traffic. A companion post cites a 3,000% jump in incident-response calls since Dec 1 tied to AI-assisted attacks. This directly targets F5 WAF/Distributed Cloud WAAP positioning on behavioral, campaign-level detection."}]}, "Cloudflare ~AD": {"category": "Application Delivery (ADCs)", "announcements": [{"title": "Cloudflare Rules can now inspect origin TLS key exchange group, including post-quantum ML-KEM", "type": "Product Launch", "date": "2026-12-22", "source_url": "https://developers.cloudflare.com/changelog/post/2026-12-22-tls-origin-key-exchange-group/", "summary": "Cloudflare added the cf.tls_origin_key_exchange_group field to Rulesets, exposing whether the Cloudflare-to-origin TLS connection used hybrid post-quantum X25519MLKEM768 or classical X25519/P-256 groups. It's available in response-phase rules with no extra entitlement. The same day Cloudflare also shipped TLS (including mTLS) for connect() over Workers VPC to reach private services. Both reinforce Cloudflare's post-quantum and secure origin connectivity messaging, an area where F5 BIG-IP and NGINX PQC support should be positioned."}]}, "Check Point Software ~AI": {"category": "AI Security", "announcements": [{"title": "Check Point publishes Cybersecurity Predictions 2027: AI agents as privileged insiders", "type": "Research", "date": "2026-12-22", "source_url": "https://cxotoday.com/others/check-points-cybersecurity-predictions-2027-security-at-machine-speed-and-the-ten-shifts-cisos-and-boards-must-prepare-for-2/", "summary": "Check Point released its Cybersecurity Predictions 2027, outlining ten shifts for CISOs and boards. Key themes include treating AI agents as privileged insiders and monitoring whether their actions match intended purpose, faster vulnerability response as exploitation windows shrink, post-quantum cryptography migration planning, and giving regulators and boards evidence of control over AI, suppliers and incidents. The agentic-AI-governance narrative overlaps with F5 AI Guardrails and AI Red Team messaging."}, {"title": "Check Point Workforce AI Security adds support for custom in-house AI desktop apps", "type": "Product Launch", "date": "2026-12-22", "source_url": "https://community.checkpoint.com/t5/Workforce-AI-Security/Workforce-AI-Security-New-feature-Custom-AI-Desktop-Apps-support/td-p/286419", "summary": "Check Point added custom desktop AI application support to Workforce AI Security. Admins register an internal app in Managed Applications, and the app calls the Workforce AI Security API, which returns an allow, deny or redact verdict per app-specific policy and logs it with user, device and app context; the app enforces the verdict. This extends Check Point's AI usage controls to homegrown AI tools, competing with F5 AI Guardrails' API-based policy enforcement. (Date based on the CheckMates post timestamp.)"}]}, "Zscaler ~AI": {"category": "AI Security", "announcements": [{"title": "Zscaler positions DSPM and AI Access Graph against AI-assisted credential attacks", "type": "Other", "date": "2026-12-22", "source_url": "https://www.zscaler.com/blogs/cxo-insights/ai-assisted-attacks-and-cost-excess-access", "summary": "A Zscaler CXO blog argues AI-enabled attack frameworks can turn one compromised credential into rapid access to more credentials and sensitive data. It presents Zscaler DSPM and its AI Access Graph as ways to compare what identities can access versus what they use, then recommends separate workload identities, least privilege and testing that restricted access is denied. Separately, Zscaler notified ZIA admins of new apps in its AI & ML Applications category, with enforcement starting Jan 9, 2027."}]}, "AWS ~AI": {"category": "AI Security", "announcements": [{"title": "AWS details new agentic architecture for AWS Continuum for Penetration Testing", "type": "Research", "date": "2026-12-22", "source_url": "https://aws.amazon.com/blogs/security/inside-the-new-architecture-behind-aws-continuum-for-penetration-testing/", "summary": "AWS's Security Blog described a redesigned architecture for AWS Continuum for Penetration Testing in which agents plan around an application, pursue specific threat hypotheses and carry findings between rounds instead of working from fixed vulnerability classes. On an internal 22-app benchmark, detection rose from 54% to 70% of known vulnerabilities with the same model, and to 81% with source code; engineers confirmed about 90% of source-code findings as exploitable. Relevant to F5 AI Red Team and app-security testing conversations."}]}, "Akamai ~AID": {"category": "AI Data Delivery", "announcements": [{"title": "Akamai Expands Cloud Capacity as Enterprise AI Moves to Production", "type": "Other", "date": "2026-12-22", "source_url": "https://kalkinemedia.com/us/stocks/technology/sp-500-stock-in-focus-akamai-technologies-nasdaqakam-expands-cloud-capacity-for-ai-customers", "summary": "Akamai said it is adding cloud capacity in phases after a new wave of enterprise deployments, as customers move AI applications from pilots into production. Demand covered both conventional compute and NVIDIA GPUs, with Asia-Pacific leading in new customers. Akamai did not name customers or disclose capacity, spending or contract values."}]}, "Fastly ~AS": {"category": "Application Security", "announcements": [{"title": "Fastly Pitches 'Resiliency by Design' and SmartParse Against AI-Enabled Attackers", "type": "Research", "date": "2026-12-22", "source_url": "https://www.fastly.com/blog/fighting-ai-enabled-attackers-with-resiliency-by-design/", "summary": "Fastly argues that rising CVE volume and faster, AI-enabled attacks make manual patching and growing piles of regex WAF rules hard to sustain. It promotes SmartParse, the detection engine in its Next-Gen WAF, which analyzes request context and behavior instead of relying mainly on signatures. Fastly says the approach automatically caught emerging exploits such as vBulletin2Shell while cutting rule maintenance, latency and false positives."}]}};
+var catColors={"Platforms":"#636efa","AI Security":"#ef553b","AI Data Delivery":"#00cc96","Application Delivery (ADCs)":"#ab63fa","Application Security":"#ffa15a"};
+var cCL=["#76b900","#00b4d8","#ef553b","#ab63fa","#ffa15a","#19d3f3","#ff6692","#636efa","#00cc96","#b6e880","#ff97ff"];
+function baseName(s){return s.replace(/ ~(AI|AID|AD|AS|P)$/,"");}
+var ALL_ANN=[],names=Object.keys(DATA),compCounts={},catCounts={};
+var baseSet={},baseActive={},baseCatMap={};
+for(var i=0;i<names.length;i++){var nm=names[i],bn=baseName(nm),info=DATA[nm],n=info.announcements.length;
+  baseSet[bn]=1;
+  if(!baseCatMap[bn])baseCatMap[bn]=[];
+  if(baseCatMap[bn].indexOf(info.category)<0)baseCatMap[bn].push(info.category);
+  if(n>0){compCounts[bn]=(compCounts[bn]||0)+n;baseActive[bn]=1;}
+  if(!catCounts[info.category])catCounts[info.category]=0;
+  catCounts[info.category]+=n;
+  for(var j=0;j<n;j++){var a=info.announcements[j];ALL_ANN.push({title:a.title,summary:a.summary,source_url:a.source_url,type:a.type,date:a.date,competitor:bn,category:info.category});}}
+var baseNames=Object.keys(baseSet);
+ALL_ANN.sort(function(a,b){if(a.date<b.date)return 1;if(a.date>b.date)return -1;return 0;});
+
+document.getElementById("exportBtn").addEventListener("click",function(){
+  var rows=["Date,Competitor,Category,Type,Title,Summary,Source URL"];
+  for(var i=0;i<ALL_ANN.length;i++){var a=ALL_ANN[i];rows.push([a.date,q(a.competitor),q(a.category),q(a.type),q(a.title),q(a.summary),a.source_url].join(","));}
+  var blob=new Blob([rows.join("\n")],{type:"text/csv"});var lnk=document.createElement("a");lnk.href=URL.createObjectURL(blob);lnk.download="f5_daily_2026-12-22.csv";lnk.click();
+});
+function q(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+
+var pL={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"Segoe UI,system-ui,sans-serif",color:"#e2e4ea",size:12},margin:{t:40,b:10,l:10,r:10},showlegend:true,legend:{font:{size:11},orientation:"v",x:1.02,y:0.5}};
+var cl=Object.keys(compCounts),cv=[];for(var i=0;i<cl.length;i++)cv.push(compCounts[cl[i]]);
+if(cl.length>0){
+  Plotly.newPlot("chart-competitor",[{type:"pie",labels:cl,values:cv,textinfo:"label+value",textposition:"inside",hoverinfo:"label+value+percent",marker:{colors:cCL.slice(0,cl.length),line:{color:"#0f1117",width:2}},hole:.35,sort:false}],Object.assign({},pL,{title:{text:"Announcements by Competitor",font:{size:15,color:"#e2e4ea"},x:.01}}),{responsive:true,displayModeBar:false});
+  document.getElementById("chart-competitor").on("plotly_click",function(d){showCompetitor(d.points[0].label);});
+}else{document.getElementById("chart-competitor").innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8b8fa3">No competitor announcements today</div>';}
+
+var catL=[],catV=[],catC=[];var ck=Object.keys(catCounts);
+for(var i=0;i<ck.length;i++){if(catCounts[ck[i]]>0){catL.push(ck[i]);catV.push(catCounts[ck[i]]);catC.push(catColors[ck[i]]||"#888");}}
+if(catL.length>0){
+  Plotly.newPlot("chart-category",[{type:"pie",labels:catL,values:catV,textinfo:"label+value",textposition:"inside",hoverinfo:"label+value+percent",marker:{colors:catC,line:{color:"#0f1117",width:2}},hole:.35,sort:false}],Object.assign({},pL,{title:{text:"Announcements by Category",font:{size:15,color:"#e2e4ea"},x:.01}}),{responsive:true,displayModeBar:false});
+  document.getElementById("chart-category").on("plotly_click",function(d){showCategory(d.points[0].label);});
+}else{document.getElementById("chart-category").innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8b8fa3">No category data today</div>';}
+
+var panel=document.getElementById("detail-panel");
+function clearStatActive(){document.querySelectorAll(".stat-card").forEach(function(e){e.classList.remove("active");});}
+function fmtDate(d){var dt=new Date(d+"T12:00:00");return dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+function annCardHTML(a,showComp){
+  var t='<span class="ann-type">'+esc(a.type)+'</span>';
+  if(showComp)t+='<span class="ann-comp-tag">'+esc(a.competitor)+'</span>';
+  t+='<span class="ann-date-tag">'+fmtDate(a.date)+'</span>';
+  return '<div class="ann-card"><div>'+t+'</div><div class="ann-title">'+esc(a.title)+'</div><div class="ann-summary">'+esc(a.summary)+'</div><a class="source-link" href="'+a.source_url+'" target="_blank" rel="noopener">&#8599; View Full Source</a></div>';
+}
+
+document.querySelectorAll(".stat-card").forEach(function(el){el.addEventListener("click",function(){var a=this.dataset.action;if(a==="stat-tracked")showStatTracked();else if(a==="stat-ann")showStatAnn();else if(a==="stat-active")showStatActive();else if(a==="stat-cats")showStatCats();});});
+panel.addEventListener("click",function(e){
+  var c=e.target.closest(".comp-card:not(.inactive)");if(c&&c.dataset.comp){showCompetitor(c.dataset.comp);return;}
+  var cc=e.target.closest(".cat-card");if(cc&&cc.dataset.cat){showCategory(cc.dataset.cat);return;}
+  var cl2=e.target.closest("[data-showcomp]");if(cl2){showCompetitor(cl2.dataset.showcomp);return;}
+  var bc=e.target.closest("[data-nav]");if(bc){if(bc.dataset.nav==="overview")showOverview();else if(bc.dataset.nav==="categories")showStatCats();}
+});
+
+function annsForBase(bn){var arr=[];for(var k=0;k<names.length;k++){if(baseName(names[k])===bn){var inf=DATA[names[k]];for(var m=0;m<inf.announcements.length;m++)arr.push(inf.announcements[m]);}}return arr;}
+
+function showOverview(){clearStatActive();
+  var h='<h2>Daily Briefing <span class="badge">'+ALL_ANN.length+' announcements</span></h2>';
+  h+='<div class="section-label">Competitors with News Today</div>';
+  for(var i=0;i<baseNames.length;i++){var bn=baseNames[i];if(baseActive[bn]){h+='<div class="comp-card" data-comp="'+esc(bn)+'"><div><div class="name">'+esc(bn)+'</div><div class="cat">'+esc(baseCatMap[bn].join(", "))+'</div></div><div class="count">'+compCounts[bn]+'</div></div>';}}
+  h+='<div class="section-label">No News Today</div>';
+  for(var i=0;i<baseNames.length;i++){var bn=baseNames[i];if(!baseActive[bn]){h+='<div class="comp-card inactive"><div><div class="name">'+esc(bn)+'</div><div class="cat">'+esc(baseCatMap[bn].join(", "))+'</div></div><div class="no-ann">none</div></div>';}}
+  panel.innerHTML=h;
+}
+
+function showStatTracked(){clearStatActive();document.querySelector("[data-action=stat-tracked]").classList.add("active");
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>All Competitors</span></div><h2>Competitors Tracked <span class="badge">'+baseNames.length+'</span></h2>';
+  for(var i=0;i<baseNames.length;i++){var bn=baseNames[i],act=!!baseActive[bn],cnt=compCounts[bn]||0,cls=act?"comp-card":"comp-card inactive";
+    h+='<div class="'+cls+'" data-comp="'+esc(bn)+'"><div><div class="name"><span class="status-dot '+(act?"status-active":"status-inactive")+'"></span>'+esc(bn)+'</div><div class="cat">'+esc(baseCatMap[bn].join(", "))+'</div></div>'+(act?'<div class="count">'+cnt+'</div>':'<div class="no-ann">0</div>')+'</div>';}
+  panel.innerHTML=h;
+}
+
+function showStatAnn(){clearStatActive();document.querySelector("[data-action=stat-ann]").classList.add("active");
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>All Announcements</span></div><h2>All Announcements <span class="badge">'+ALL_ANN.length+'</span></h2>';
+  for(var i=0;i<ALL_ANN.length;i++)h+=annCardHTML(ALL_ANN[i],true);
+  if(ALL_ANN.length===0)h+='<div class="empty-state"><div class="icon">&#128240;</div><p>No competitor announcements found today.</p></div>';
+  panel.innerHTML=h;
+}
+
+function showStatActive(){clearStatActive();document.querySelector("[data-action=stat-active]").classList.add("active");
+  var sorted=[];for(var i=0;i<baseNames.length;i++){if(baseActive[baseNames[i]])sorted.push([baseNames[i],compCounts[baseNames[i]]]);}
+  sorted.sort(function(a,b){return b[1]-a[1];});
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>Active Today</span></div><h2>Active Today <span class="badge">'+sorted.length+'</span></h2>';
+  for(var i=0;i<sorted.length;i++)h+='<div class="comp-card" data-comp="'+esc(sorted[i][0])+'"><div><div class="name"><span class="status-dot status-active"></span>'+esc(sorted[i][0])+'</div><div class="cat">'+esc(baseCatMap[sorted[i][0]].join(", "))+'</div></div><div class="count">'+sorted[i][1]+'</div></div>';
+  h+='<div class="section-label" style="margin-top:24px">No News Today</div><div class="inactive-chips">';
+  for(var i=0;i<baseNames.length;i++){if(!baseActive[baseNames[i]])h+='<span class="inactive-chip">'+esc(baseNames[i])+'</span>';}
+  h+='</div>';panel.innerHTML=h;
+}
+
+function showStatCats(){clearStatActive();document.querySelector("[data-action=stat-cats]").classList.add("active");
+  var allCats={};for(var i=0;i<names.length;i++){var cat=DATA[names[i]].category,bn=baseName(names[i]);if(!allCats[cat])allCats[cat]={comps:{},ann:0};if(DATA[names[i]].announcements.length>0)allCats[cat].comps[bn]=1;allCats[cat].ann+=DATA[names[i]].announcements.length;}
+  var co=Object.keys(allCats).sort(function(a,b){return allCats[b].ann-allCats[a].ann;});
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>Categories</span></div><h2>Categories <span class="badge">'+co.length+'</span></h2>';
+  for(var ci=0;ci<co.length;ci++){var cat=co[ci],d=allCats[cat],color=catColors[cat]||"#888",ncomp=Object.keys(d.comps).length;
+    h+='<div class="cat-card" data-cat="'+esc(cat)+'"><div><div class="cat-name"><span class="cat-dot" style="background:'+color+'"></span>'+esc(cat)+'</div><div class="cat-meta">'+ncomp+' competitors &middot; '+d.ann+' announcements</div></div><div><span class="pill pill-ann">'+d.ann+'</span></div></div>';}
+  panel.innerHTML=h;
+}
+
+function showCompetitor(name){clearStatActive();var bn=baseName(name);if(baseSet[bn]!==1)return;
+  var anns=annsForBase(bn),cats=baseCatMap[bn]||[];
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><span>'+esc(bn)+'</span></div>';
+  h+='<h2>'+esc(bn)+' <span class="badge">'+anns.length+' announcement'+(anns.length!==1?"s":"")+'</span></h2>';
+  h+='<p style="color:var(--muted);font-size:13px;margin-bottom:18px">Category: <strong style="color:var(--text)">'+esc(cats.join(", "))+'</strong></p>';
+  if(anns.length===0){h+='<div class="empty-state"><div class="icon">&#128236;</div><p>No announcements from this competitor today.</p></div>';}
+  else{for(var i=0;i<anns.length;i++){var a=anns[i];
+    h+='<div class="ann-card"><div><span class="ann-type">'+esc(a.type)+'</span><span class="ann-date-tag">'+fmtDate(a.date)+'</span></div><div class="ann-title">'+esc(a.title)+'</div><div class="ann-summary">'+esc(a.summary)+'</div><a class="source-link" href="'+a.source_url+'" target="_blank" rel="noopener">&#8599; View Full Source</a></div>';}}
+  panel.innerHTML=h;
+}
+
+function showCategory(category){clearStatActive();
+  var actMap={},inactMap={};
+  for(var i=0;i<names.length;i++){if(DATA[names[i]].category===category){var bn=baseName(names[i]);if(DATA[names[i]].announcements.length>0){if(!actMap[bn])actMap[bn]=[];for(var m=0;m<DATA[names[i]].announcements.length;m++)actMap[bn].push(DATA[names[i]].announcements[m]);}else{inactMap[bn]=1;}}}
+  var actKeys=Object.keys(actMap);var total=0;for(var i=0;i<actKeys.length;i++)total+=actMap[actKeys[i]].length;
+  var h='<div class="breadcrumb"><a data-nav="overview">Overview</a><span class="sep">&rsaquo;</span><a data-nav="categories">Categories</a><span class="sep">&rsaquo;</span><span>'+esc(category)+'</span></div>';
+  h+='<h2>'+esc(category)+' <span class="badge">'+total+' announcement'+(total!==1?"s":"")+'</span></h2>';
+  for(var i=0;i<actKeys.length;i++){var bn=actKeys[i],list=actMap[bn];
+    h+='<div class="section-label" style="margin-top:24px;cursor:pointer;color:var(--accent)" data-showcomp="'+esc(bn)+'">'+esc(bn)+' ('+list.length+') &#8599;</div>';
+    for(var j=0;j<list.length;j++){var a=list[j];
+      h+='<div class="ann-card"><div><span class="ann-type">'+esc(a.type)+'</span><span class="ann-date-tag">'+fmtDate(a.date)+'</span></div><div class="ann-title">'+esc(a.title)+'</div><div class="ann-summary">'+esc(a.summary)+'</div><a class="source-link" href="'+a.source_url+'" target="_blank" rel="noopener">&#8599; View Full Source</a></div>';}}
+  var inactKeys=Object.keys(inactMap);
+  if(inactKeys.length>0){h+='<div class="section-label" style="margin-top:20px">No News Today</div><div class="inactive-chips">';for(var i=0;i<inactKeys.length;i++)h+='<span class="inactive-chip">'+esc(inactKeys[i])+'</span>';h+='</div>';}
+  panel.innerHTML=h;
+}
+showOverview();
+})();
+</script>
+</body>
+</html>
