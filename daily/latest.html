@@ -230,5 +230,156 @@ function showCategory(category){clearStatActive();
 showOverview();
 })();
 </script>
+
+<style>
+.f5-wrap{margin-top:14px;padding-top:12px;border-top:1px dashed #333a47}
+.f5-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(198,40,40,.18);color:#ff5a63;font-size:12px;font-weight:700;padding:4px 12px;border-radius:12px;cursor:pointer;border:1px solid rgba(198,40,40,.35);user-select:none}
+.f5-badge:hover{background:rgba(198,40,40,.28)}
+.f5-cat-pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 10px;border-radius:12px;margin-left:8px;color:#fff;vertical-align:middle}
+.f5-full-link{display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-size:12px;font-weight:600;color:#4fc3f7;text-decoration:none;cursor:pointer;background:none;border:none;padding:0}
+.f5-full-link:hover{text-decoration:underline}
+.f5-summary{margin-top:8px;color:#d7dae1;font-size:13px;line-height:1.6}
+.f5-detail{display:none;margin-top:10px;padding:14px 16px;background:#20242e;border:1px solid #333a47;border-radius:8px;color:#d7dae1;font-size:13px;line-height:1.65}
+.f5-detail.f5-open{display:block}
+.f5-detail h4{color:#ff5a63;font-size:13px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.03em}
+.f5-detail h4:first-child{margin-top:0}
+.f5-detail p{margin:6px 0}
+.f5-detail ul{margin:6px 0 10px 18px;padding:0}
+.f5-detail li{margin-bottom:4px}
+.f5-detail strong{color:#fff}
+#f5-footer{margin-top:24px;padding:16px 20px;background:#1a1d27;border-top:1px solid #333a47;border-radius:8px;font-size:12px;color:#9aa0ab}
+#f5-footer .f5-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+#f5-footer .f5-legend-item{display:inline-flex;align-items:center;gap:6px}
+#f5-footer .f5-legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+</style>
+
+<div id="f5-footer"><strong style="color:#d7dae1">F5 Competitive Intelligence — Strategic Category Legend</strong><div class="f5-legend"><span class="f5-legend-item"><span class="f5-legend-dot" style="background:#0072C6"></span>Platforms</span><span class="f5-legend-item"><span class="f5-legend-dot" style="background:#7B2FBE"></span>AI Security</span><span class="f5-legend-item"><span class="f5-legend-dot" style="background:#00897B"></span>AI Data Delivery</span><span class="f5-legend-item"><span class="f5-legend-dot" style="background:#E65100"></span>Application Delivery</span><span class="f5-legend-item"><span class="f5-legend-dot" style="background:#C62828"></span>Application Security</span></div></div>
+
+<script>
+(function(){
+"use strict";
+var F5D = {"NetScaler VPX 15.1 Tech Preview Extends Linux-Based VPX to AWS, Azure and Google Cloud": {"s": "Citrix's NetScaler VPX 15.1 Tech Preview expands its Linux-based VPX support to major cloud platforms, posing a competitive challenge to F5's BIG-IP Virtual Edition, which also offers multi-cloud deployment capabilities.", "d": "<h4>Why F5 Should Care<\/h4>\n<p>Citrix's expansion of NetScaler VPX to AWS, Azure, and Google Cloud enhances its competitive positioning against F5's BIG-IP Virtual Edition, which is already established in these environments. This move could influence customer decisions in selecting cloud-compatible ADC solutions.<\/p>\n<h4>F5 Products Impacted<\/h4>\n<ul>\n<li><strong>BIG-IP Virtual Edition (VE)<\/strong>: F5's BIG-IP VE supports deployment across all leading public cloud platforms, including AWS, Azure, and GCP, similar to the new capabilities of Citrix's NetScaler VPX. F5's advantage lies in its comprehensive app services suite and centralized management capabilities, which allow seamless replication and management of configurations across multi-cloud ecosystems.<\/li>\n<li><strong>F5 Distributed Cloud Services<\/strong>: While Citrix's VPX expands its cloud reach, F5's Distributed Cloud Services offer integrated security and delivery capabilities, including WAAP, DDoS protection, and API security, providing a more holistic approach to application delivery and security in the cloud.<\/li>\n<li><strong>NGINX Plus<\/strong>: As a versatile software load balancer, NGINX Plus complements F5's cloud strategy by offering lightweight, high-performance application delivery and security features that can be deployed alongside BIG-IP VE in hybrid and multi-cloud environments.<\/li>\n<li><strong>F5 AI Gateway<\/strong>: Although not directly competing with Citrix's VPX, F5's AI Gateway enhances application delivery by optimizing AI workloads, which can be a differentiator for customers looking to integrate AI capabilities into their cloud deployments.<\/li>\n<li><strong>Shape Security<\/strong>: F5's Shape Security solutions provide advanced bot protection and fraud prevention, which can be integrated with BIG-IP VE deployments to offer enhanced security features that Citrix's VPX may lack.<\/li>\n<\/ul>\n<h4>Recommended Response<\/h4>\n<ul>\n<li>Emphasize F5's comprehensive cloud support and the ability to manage app services across multiple environments seamlessly.<\/li>\n<li>Highlight the integrated security features of F5's Distributed Cloud Services that complement application delivery.<\/li>\n<li>Showcase the flexibility and performance of NGINX Plus in hybrid cloud scenarios.<\/li>\n<li>Promote F5's AI capabilities as a differentiator for customers leveraging AI in their cloud strategies.<\/li>\n<\/ul>", "c": "Application Delivery"}, "Kong and CrowdStrike Demo Falcon Guardian Inside Kong AI Gateway to Stop Prompt Attacks": {"s": "The Kong and CrowdStrike partnership showcases AI security advancements by integrating CrowdStrike Falcon Guardian into the Kong AI Gateway to prevent prompt attacks. This collaboration highlights the growing importance of securing AI traffic and models, an area where F5's AI Gateway and AI Guardrails can offer competitive solutions.", "d": "<h4>Why F5 Should Care<\/h4>\n<p>The collaboration between Kong and CrowdStrike to enhance AI security by integrating Falcon Guardian into the Kong AI Gateway is a significant development in the cybersecurity landscape. This partnership highlights the growing emphasis on securing AI models and traffic against malicious prompts and attacks. For F5, this underscores the importance of advancing its AI security offerings, particularly through products like the F5 AI Gateway and AI Guardrails, which are well-positioned to address these emerging threats and provide robust protection for AI workloads.<\/p>\n<h4>F5 Products Impacted<\/h4>\n<ul>\n<li><strong>F5 AI Gateway<\/strong>: The F5 AI Gateway is designed to secure AI models and traffic with features like prompt-injection and jailbreak defenses. This aligns directly with the capabilities demonstrated by the Kong and CrowdStrike partnership. F5's AI Gateway offers a competitive advantage with its comprehensive threat library and compliance features, providing a unified policy model and console for managing AI security.<\/li>\n<\/ul>\n<ul>\n<li><strong>F5 AI Guardrails<\/strong>: Positioned to protect AI models and agents, AI Guardrails offer fail-closed enforcement and expert-built controls for sensitive data protection. This product is particularly relevant in the context of securing AI traffic and models, as seen in the Kong-CrowdStrike integration. F5's AI Guardrails provide a strong competitive position by ensuring robust defenses against AI-specific threats.<\/li>\n<\/ul>\n<ul>\n<li><strong>BIG-IP (Advanced WAF)<\/strong>: While primarily focused on web application security, the Advanced WAF can be integrated with AI security solutions to provide a layered defense strategy. This integration enhances the security posture against AI-specific threats, complementing the capabilities demonstrated by CrowdStrike's Falcon Guardian.<\/li>\n<\/ul>\n<ul>\n<li><strong>F5 Distributed Cloud Services (WAAP)<\/strong>: Offering Web Application and API Protection, F5's WAAP services can be extended to secure AI-driven applications and APIs. This provides a comprehensive security solution that addresses the evolving threat landscape highlighted by the Kong-CrowdStrike demo.<\/li>\n<\/ul>\n<ul>\n<li><strong>F5 Insight/AI Assistant<\/strong>: By leveraging AI-driven insights and analytics, F5 Insight enhances threat detection and response capabilities. It provides actionable intelligence that supports the security measures demonstrated in the Kong and CrowdStrike partnership, offering a competitive edge in AI security.<\/li>\n<\/ul>\n<h4>Recommended Response<\/h4>\n<ul>\n<li>Emphasize F5's comprehensive AI security capabilities, highlighting the AI Gateway and AI Guardrails as key differentiators.<\/li>\n<li>Showcase F5's ability to provide a unified security platform that integrates AI security with traditional application and network security solutions.<\/li>\n<li>Highlight F5's extensive threat intelligence and compliance features as critical advantages in securing AI models and traffic.<\/li>\n<\/ul>", "c": "AI Security"}};
+var F5_CAT_COLORS = {"Platforms": "#0072C6", "AI Security": "#7B2FBE", "AI Data Delivery": "#00897B", "Application Delivery": "#E65100", "Application Security": "#C62828"};
+var F5_CAT_PRIORITY = {"Platforms": 1, "AI Security": 2, "AI Data Delivery": 3, "Application Delivery": 4, "Application Security": 5};
+var injecting = false;
+
+function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;}
+
+function toggleDetail(wrap){
+  var detail = wrap.querySelector('.f5-detail');
+  var link = wrap.querySelector('.f5-full-link');
+  var badge = wrap.querySelector('.f5-badge');
+  if(!detail) return;
+  var open = detail.classList.toggle('f5-open');
+  if(link) link.textContent = open ? 'Hide Full Analysis' : 'Read Full Analysis \u2192';
+  if(badge) badge.setAttribute('data-open', open ? '1' : '0');
+}
+
+function buildF5Wrap(entry){
+  var wrap = document.createElement('div');
+  wrap.className = 'f5-wrap';
+  var color = F5_CAT_COLORS[entry.c] || '#555';
+  var badge = document.createElement('span');
+  badge.className = 'f5-badge';
+  badge.textContent = '\u26A0 Why F5 Cares';
+  badge.setAttribute('data-open', '0');
+
+  var pill = document.createElement('span');
+  pill.className = 'f5-cat-pill';
+  pill.style.background = color;
+  pill.textContent = entry.c || '';
+
+  var link = document.createElement('button');
+  link.type = 'button';
+  link.className = 'f5-full-link';
+  link.textContent = 'Read Full Analysis \u2192';
+
+  var summary = document.createElement('div');
+  summary.className = 'f5-summary';
+  summary.textContent = entry.s || '';
+
+  var detail = document.createElement('div');
+  detail.className = 'f5-detail';
+  detail.innerHTML = entry.d || '';
+
+  wrap.appendChild(badge);
+  wrap.appendChild(pill);
+  wrap.appendChild(link);
+  wrap.appendChild(summary);
+  wrap.appendChild(detail);
+
+  badge.addEventListener('click', function(){ toggleDetail(wrap); });
+  link.addEventListener('click', function(){ toggleDetail(wrap); });
+
+  return wrap;
+}
+
+function desiredOrderIndex(card){
+  var titleEl = card.querySelector('.ann-title');
+  var title = titleEl ? titleEl.textContent.trim() : '';
+  var entry = F5D[title];
+  var cat = entry ? entry.c : null;
+  var pri = cat && F5_CAT_PRIORITY[cat] ? F5_CAT_PRIORITY[cat] : 99;
+  return pri;
+}
+
+function injectF5(){
+  if(injecting) return;
+  injecting = true;
+  try{
+    var cards = document.querySelectorAll('.ann-card');
+    if(!cards || cards.length === 0){ return; }
+
+    // Inject F5 analysis wrap into each card missing one.
+    for(var i=0;i<cards.length;i++){
+      var card = cards[i];
+      if(card.querySelector('.f5-wrap')) continue;
+      var titleEl = card.querySelector('.ann-title');
+      if(!titleEl) continue;
+      var title = titleEl.textContent.trim();
+      var entry = F5D[title];
+      if(!entry) continue;
+      var wrap = buildF5Wrap(entry);
+      card.appendChild(wrap);
+    }
+
+    // Re-sort cards by category priority, but ONLY if the order actually
+    // needs to change -- appendChild on an already-correctly-positioned
+    // node still emits a mutation, which would re-trigger this function
+    // via the MutationObserver below and freeze the page (2026-07-02 bug).
+    var container = cards[0] ? cards[0].parentElement : null;
+    if(container){
+      var cardArr = Array.prototype.slice.call(container.querySelectorAll('.ann-card'));
+      var sorted = cardArr.slice().sort(function(a,b){
+        return desiredOrderIndex(a) - desiredOrderIndex(b);
+      });
+      var alreadySorted = true;
+      for(var k=0;k<cardArr.length;k++){
+        if(cardArr[k] !== sorted[k]){ alreadySorted = false; break; }
+      }
+      if(!alreadySorted){
+        for(var j=0;j<sorted.length;j++){
+          container.appendChild(sorted[j]);
+        }
+      }
+    }
+  } finally {
+    setTimeout(function(){ injecting = false; }, 0);
+  }
+}
+
+var mo = new MutationObserver(function(){
+  injectF5();
+});
+mo.observe(document.body, {childList:true, subtree:true});
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(injectF5, 300); });
+} else {
+  setTimeout(injectF5, 300);
+}
+})();
+</script>
+
 </body>
 </html>
